@@ -99,6 +99,7 @@
   --color-separator: currentcolor; /* the "·" between the parts of a row's meta line (decorative) */
   --color-image-tile: transparent; /* a tile behind the event's own image on the featured card */
   --color-ink-hot: var(--color-ink); /* text picked out in the theme's signal colour: the clock, the title */
+  --color-scrim: rgb(0 0 0 / 0.62); /* the shade over the sign behind a sheet (the sign-up sheet on a touchscreen) */
   /* the coloured rows of a theme that colours each row (acid-rave): the featured row, then the others in turn */
   --color-tone-0: transparent;
   --color-tone-0-ink: var(--color-ink);
@@ -214,6 +215,7 @@
   --connector-at-date-n: 1;
   --title-fit-n: 1;
   --color-separator: rgb(0 76 155 / 0.45);
+  --color-scrim: rgb(0 30 70 / 0.5);
 }
 
 /* ---------------------------------------------------------------- library: the TMU Libraries poster look */
@@ -282,6 +284,7 @@
   --title-fit-n: 1;
   --color-separator: rgb(255 255 255 / 0.75);
   --color-image-tile: var(--color-white);
+  --color-scrim: rgb(10 16 80 / 0.66);
 }
 
 /* ------------------------------------------------------------ acid-rave: the experimental acid rave look */
@@ -346,6 +349,7 @@
   --color-tone-2-ink: var(--color-acid-black);
   --color-tone-3: var(--color-acid-violet);
   --color-tone-3-ink: var(--color-white);
+  --color-scrim: rgb(10 10 10 / 0.82);
   /* The brightest the background can get behind text on the sign, none of which is on a panel: the pink blob at
      its peak over the violet one, over the ground, as AcidBackdrop draws them. The giant pink day is not part of
      it: the featured lines it reaches under were checked against the rendered pixels (see AcidSign). */
@@ -494,6 +498,18 @@
   [data-theme="library"] .theme-backdrop::before {
     display: none;
   }
+}
+/* The calm version, for the phone page (.theme-backdrop.theme-backdrop-calm, held still behind a page that scrolls):
+   the same grounds, except that the library poster leaves out its pale highlights and swathe, which on a phone
+   would sit behind text. Its brightest point is then the gradient's own top, inside --color-backdrop-worst. The
+   puncher and acid-rave grounds are used as they are: their contrast was measured over their hardest point. */
+[data-theme="library"] .theme-backdrop.theme-backdrop-calm {
+  background:
+    radial-gradient(70% 45% at -10% 100%, #1420b8, transparent 70%),
+    linear-gradient(160deg, #2f4fcf 0%, var(--color-library-blue) 40%, #1d2fc0 75%, var(--color-library-blue-deep) 100%);
+}
+[data-theme="library"] .theme-backdrop.theme-backdrop-calm::before {
+  display: none;
 }
 /* acid-rave: the ground and its blobs standing still; AcidBackdrop (loaded only for this theme) draws them moving
    over this once the page has started, on a solid ground of its own */

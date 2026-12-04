@@ -20,6 +20,11 @@
 // hosts do not exist, so nothing is ever sent to Google. The events are read from the page's own queue
 // (window.dataLayer), which holds exactly what the Google script would send.
 //
+// Touch. When the server runs with TOUCH=1, the test taps a row on the sign (the event is featured there, the control
+// route reports it and a phone that joins sees it) and the Sign up tile (the sign-up sheet opens with a QR code for
+// the event's LibCal registration and closes with Done). Without TOUCH, it checks that the sign draws nothing
+// tappable and that the route refuses the sign's "touch" request.
+//
 // Themes. Every run checks that the pages carry the server's THEME and MOTION (<html data-theme> and
 // data-motion, matching what /api/control reports), that a theme header sent by a browser is ignored, and the
 // contrast of every theme's text (scripts/contrast.mjs). To screenshot each theme in portrait and landscape
@@ -304,6 +309,17 @@ try {
         const l = await layout(page);
         const ok = l.theme === id && l.fills && l.rows === 4 && l.rowsAboveFooter && l.rowTextInside && l.cardInside && l.clipped.length === 0 && l.bandOnRow && l.lineJoined && !l.scroll;
         check(`theme ${id}, ${orientation}: shown as asked, fills the display, nothing cut off, line joined`, ok, ok ? "" : JSON.stringify(l));
+        // on a touchscreen sign, a finger at the middle of each row and of the Sign up tile lands on its button
+        const taps = await page.evaluate(() => {
+          const hits = (el) => {
+            const r = el.getBoundingClientRect();
+            return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el && Math.min(r.width, r.height) >= 44;
+          };
+          const rows = [...document.querySelectorAll("[data-row-tap]")];
+          const tile = document.querySelector("[data-signup-tap]");
+          return { touch: document.documentElement.dataset.theme && !!document.querySelector("main[data-touch]"), rows: rows.length, rowsHit: rows.every(hits), tile: !!tile && hits(tile) };
+        });
+        if (taps.touch) check(`theme ${id}, ${orientation}: every row and the Sign up tile can be tapped`, taps.rows === 4 && taps.rowsHit && taps.tile, JSON.stringify(taps));
         await page.screenshot({ path: join(out, `theme-${id}-${orientation}.png`) });
       }
       // a theme with an animated background loads it for itself only, and with MOTION=off nothing in it moves.
@@ -320,6 +336,25 @@ try {
         check(`theme ${id}: nothing moves with MOTION=off`, running === 0, `${running} animations running`);
         await page.screenshot({ path: join(out, `theme-${id}-motion-off.png`) });
       }
+      await page.close();
+    }
+    // the phone page in every theme: drawn in it, as a phone-sized sibling of the sign, with nothing cut off sideways
+    for (const id of await themeIds(screen)) {
+      const page = await browser.newPage();
+      await intercept(page, "phone-theme");
+      await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+      await page.goto(`${base}/join?code=${code}&theme=${id}`, { waitUntil: "networkidle2" });
+      const p = await page.evaluate(() => {
+        const visible = (el) => !!el && el.getBoundingClientRect().width > 0;
+        return {
+          theme: document.documentElement.dataset.theme,
+          brand: visible(document.querySelector("header img")) || /DME Lab/.test(document.querySelector("header")?.innerText ?? ""),
+          heading: document.querySelector("h1")?.innerText.trim() ?? "",
+          scroll: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+      check(`phone page in ${id}: drawn in the theme with its header and heading, no sideways scroll`, p.theme === id && p.brand && /workshops and\s+events/i.test(p.heading) && !p.scroll, JSON.stringify(p));
+      await page.screenshot({ path: join(out, `phone-theme-${id}.png`) });
       await page.close();
     }
   } else {
@@ -388,6 +423,12 @@ try {
   check("picking on the phone features it on the sign", (await featured()) === picked, `${picked}`);
   check("phone shows what is on the screen", await phone.evaluate((t) => document.body.innerText.includes("On the screen now") && document.querySelector("section h2")?.textContent === t, picked));
   check("phone shows a sign-up link for it", await phone.evaluate(() => /calendar\.library\.torontomu\.ca\/event\//.test(document.querySelector("section a")?.getAttribute("href") ?? "")));
+  {
+    // the link opens LibCal's registration section directly when the event takes registration
+    const ev = (await (await fetch(`${base}/api/events`)).json()).events.find((e) => e.id === pickedId);
+    const href = await phone.evaluate(() => document.querySelector("section a[data-signup-link]")?.getAttribute("href") ?? "");
+    check("the phone's sign-up link goes straight to the event's registration on LibCal", !!ev && href === (ev.registration ? `${ev.url}#event-pre-registration` : ev.url), href);
+  }
   await phone.screenshot({ path: join(out, "03-phone-live.png") });
   await screen.bringToFront(); // a background tab pauses CSS transitions
   await wait(1000);
@@ -437,6 +478,73 @@ try {
   // if someone else has a phone connected to this sign, the filter is theirs to keep until they leave or go idle
   const others = await screen.evaluate(() => /\d+ (person is|people are) browsing now/.test(document.body.innerText));
   check("filter clears when the last phone leaves", others || (await screen.evaluate(() => !document.querySelector("[data-filter]"))), others ? "skipped: another phone is still connected" : "");
+
+  // touch on the sign itself (TOUCH=1), or, without it, nothing tappable and the route refusing the sign's tap
+  {
+    const state = await (await fetch(`${base}/api/control`)).json();
+    if (state.touch) {
+      // touch emulation reloads the page; wait for it to settle again
+      await screen.bringToFront();
+      await screen.setViewport({ width: 1080, height: 1920, hasTouch: true });
+      await screen.waitForFunction(() => document.querySelectorAll("[data-row-tap]").length === 4 && document.querySelector("footer")?.dataset.footer === "phone", { timeout: 20000 }).catch(() => {});
+      await wait(1200);
+      const target = await screen.evaluate(() => {
+        const row = [...document.querySelectorAll("[data-row]")].find((li) => li.getAttribute("aria-current") !== "true" && li.querySelector("[data-row-tap]"));
+        return row ? { id: row.dataset.row, title: row.querySelector("h3")?.textContent ?? "" } : null;
+      });
+      const sizes = await screen.evaluate(() => [...document.querySelectorAll("[data-row-tap]")].map((b) => Math.round(Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))));
+      check("every row on a touchscreen sign is a button at least 44 CSS pixels high", sizes.length === 4 && sizes.every((s) => s >= 44), sizes.join(", "));
+      if (target) {
+        await screen.tap(`[data-row-tap="${target.id}"]`);
+        await screen.waitForFunction((t) => document.querySelector("article h2")?.textContent === t, { timeout: 4000 }, target.title).catch(() => {});
+        check("tapping a row on the sign features that event", (await featured()) === target.title, target.title);
+        let reported = {};
+        for (let i = 0; i < 10 && !(reported.focusId === target.id && reported.driven); i++) {
+          reported = await (await fetch(`${base}/api/control`)).json();
+          if (!(reported.focusId === target.id && reported.driven)) await wait(300);
+        }
+        check("the control route reports the tapped event, so phones follow it", reported.focusId === target.id && reported.driven === true, JSON.stringify({ focusId: reported.focusId, driven: reported.driven }));
+        await wait(1500);
+        check("the sign's carousel holds the tapped event (no countdown bar)", await screen.evaluate(() => !document.querySelector("[data-featured] .animate-countdown") && document.querySelector("main")?.dataset.touch === "true"));
+        await screen.screenshot({ path: join(out, "09-screen-tapped-row.png") });
+        // a phone that joins now sees the tapped event
+        const second = await browser.newPage();
+        await intercept(second, "phone-touch");
+        await second.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+        await second.goto(`${base}/join?code=${code}`, { waitUntil: "networkidle2" });
+        await second.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Join").click());
+        await second.waitForFunction((t) => document.querySelector("section h2")?.textContent === t, { timeout: 10000 }, target.title).catch(() => {});
+        check("a phone shows the event tapped on the sign", await second.evaluate((t) => document.querySelector("section h2")?.textContent === t, target.title));
+        await second.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+        await second.close();
+      } else {
+        check("tapping a row on the sign features that event", false, "no row to tap");
+      }
+      // the Sign up tile opens the sheet: a QR code for the event's LibCal registration, closed with Done
+      await screen.bringToFront();
+      await screen.tap("[data-signup-tap]");
+      await screen.waitForSelector("[data-signup-sheet]", { timeout: 4000 }).catch(() => {});
+      const sheet = await screen.evaluate(() => {
+        const s = document.querySelector("[data-signup-sheet]");
+        return { url: s?.dataset.signupUrl ?? "", qr: s?.querySelectorAll('[role="img"] svg').length ?? 0, modal: s?.getAttribute("aria-modal"), focus: document.activeElement?.textContent?.trim() ?? "" };
+      });
+      const shown = (await (await fetch(`${base}/api/events`)).json()).events.find((e) => sheet.url.startsWith(e.url));
+      check(
+        "the Sign up tile opens a sheet with a QR code for the event's LibCal registration, focus on Done",
+        sheet.qr === 1 && sheet.modal === "true" && !!shown && sheet.url === (shown.registration ? `${shown.url}#event-pre-registration` : shown.url) && sheet.focus === "Done",
+        JSON.stringify(sheet),
+      );
+      await screen.screenshot({ path: join(out, "10-screen-signup-sheet.png") });
+      await screen.tap("[data-signup-sheet] button");
+      await wait(300);
+      check("Done closes the sign-up sheet", await screen.evaluate(() => !document.querySelector("[data-signup-sheet]")));
+      await screen.setViewport({ width: 1080, height: 1920 });
+    } else {
+      const drawn = await screen.evaluate(() => document.querySelectorAll("[data-row-tap], [data-signup-tap]").length);
+      const refused = await screen.evaluate(async (code) => (await fetch("/api/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "touch", code, focusId: "x" }) })).status, code);
+      check("without TOUCH the sign draws nothing tappable and the route refuses a tap", drawn === 0 && refused === 403, `${drawn} buttons, status ${refused}`);
+    }
+  }
   check("no console errors on the sign", errors.length === 0, errors.slice(0, 2).join(" | "));
 
   // When something fails, the sign says nothing about it. These failures are made inside the test only, by
@@ -564,6 +672,17 @@ try {
     const localTag = async (path) => ((await (await fetch(`${local}${path}`)).text()).match(/<html[^>]*>/)?.[0] ?? "");
     const other = (await themeIds(screen)).find((id) => id !== localState.theme);
     check("without THEME_PREVIEW, ?theme= is ignored", (await localTag(`/?theme=${other}`)).includes(`data-theme="${localState.theme}"`), `asked for ${other}`);
+    // the second server runs without TOUCH: nothing on its sign can be tapped and its route refuses a tap
+    if (!localState.touch) {
+      const plain = await browser.newPage();
+      await intercept(plain, "sign-no-touch");
+      await plain.setViewport({ width: 1080, height: 1920 });
+      await plain.goto(local, { waitUntil: "networkidle2" });
+      const drawn = await plain.evaluate(() => document.querySelectorAll("[data-row-tap], [data-signup-tap], main[data-touch]").length);
+      const refused = await plain.evaluate(async (code) => (await fetch("/api/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "touch", code, focusId: "x" }) })).status, code);
+      check("without TOUCH the sign draws nothing tappable and the route refuses a tap", drawn === 0 && refused === 403, `${drawn} buttons, status ${refused}`);
+      await plain.close();
+    }
     // started with MOTION=off: nothing moves, the countdown bar and the Happening now dot included
     if (localState.motion === "off") {
       const still = await browser.newPage();
