@@ -123,10 +123,23 @@ Implemented, and checked by reading the code. None of these cases has been seen 
 
 The saved sample protects against an outage. It does not protect against a change of format.
 
+## Registration
+
+Observed on December 4, 2026, with public `GET` requests only; no registration was submitted. The full findings and the choices made from them are in [Touch on the sign and direct sign-up](../decisions/2026-12-04-touch-and-direct-sign-up.md).
+
+| Statement | Basis |
+| --- | --- |
+| The event page refuses to be shown inside another site's page | Observed: `X-Frame-Options: deny` on [an event page](https://calendar.library.torontomu.ca/event/4085774) |
+| Registration needs no TMU login: the form asks for a first and last name, a TMU email address and the event's own questions | Observed in the event page's form |
+| The form sits behind "Begin Registration", in an element with the id `event-pre-registration`, and a link ending `#event-pre-registration` opens the page at that point | Observed; the prototype's sign-up links rely on it (`signUpUrl` in `src/lib/format.ts`) |
+| The form posts to `/ajax/event/begin/{id}` and `/ajax/event/submit/{id}` | Observed in the page's script. Not documented and not used by the prototype |
+| The LibCal API, version 1.1, is present on the TMU site and protected by OAuth client credentials | Observed: `/1.1/events` answers 403 without a token and `/1.1/oauth/token` asks for a POST. The documentation (`/admin/api`) needs a LibApps staff login. An open project, [UCLA Library's libcal-proxy](https://github.com/UCLALibrary/libcal-proxy), uses the same token endpoint with administrator-issued credentials |
+| The API can register a learner for an event | Assumed from the API's purpose. To be confirmed in the TMU site's API documentation |
+
 ## Open questions for Library systems
 
 1. **Is the endpoint stable?** Is `ajax/calendar/list` something the Libraries or the vendor expect to keep working in its present form, and would anyone be told before it changed?
-2. **Is there an approved API route?** Can the project be issued credentials for the documented LibCal API, and under what conditions? That route would also allow registering from the phone.
+2. **Is there an approved API route?** Can the project be issued credentials for the documented LibCal API, and under what conditions? The API is present on the TMU site (see Registration above). It would also allow registering from the phone page, which needs a privacy review first.
 3. **What request rate is acceptable?** The prototype makes about one request for each calendar every five minutes. Is that acceptable, and is there a limit or a preferred way to identify the sign in its requests?
 4. **Are the times always Toronto local time?** Including for online events.
 5. **What does registration off mean in practice?** Is "Drop in, no sign-up needed" a fair description of those events?

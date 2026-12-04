@@ -305,11 +305,12 @@ src/
     layout.tsx, page.tsx              # shell, the sign
     error.tsx, global-error.tsx       # the quiet calendar page shown if a page or the shell fails
     globals.css                       # imports the shared theme; the sign's own tokens, the design pixel, utilities
-    join/                             # the phone page: page.tsx (server), Controller.tsx (client),
-                                      #   Analytics.tsx (the optional Google tag)
+    join/                             # the phone page: page.tsx (server), Controller.tsx (client), parts.tsx
+                                      #   (its themed pieces), Analytics.tsx (the optional Google tag)
     api/                              # control, events and time routes, one route.ts each
   components/                         # client components used by pages: Screen, CalendarScreen, Qr, Credit,
-                                      #   LiveBadge; footer.ts holds classes the two footers share
+                                      #   LiveBadge, touch (tap targets and the sign-up sheet, TOUCH=1 only);
+                                      #   footer.ts holds classes the two footers share
   lib/                                # logic with no JSX: types, formatting, data, store, settings,
                                       #   browser requests (net.ts), usage statistics (ga.ts, analytics.ts)
   middleware.ts                       # the phone page's security policy and the ?theme= preview, per request
@@ -650,7 +651,7 @@ The target is WCAG 2.2 level AA. The audit record and the reasoning for each cri
 - **Motion respects the viewer.** With `MOTION=reduced` or `off`, or under `prefers-reduced-motion`, every element that moves turns its own motion down with a `motion-calm:` class: `motion-calm:animate-none` on animations, `motion-calm:transition-none` on transitions, `motion-calm:hidden` on the sweep across the band, which only decorates, and `motion-calm:animate-fade-in` where new content should still be seen to change. `MOTION=off` also stops everything through a rule in the shared theme. New animation is defined as a token in `globals.css`, and the element that uses it carries the matching `motion-calm:` class in the same change. Do not use `motion-reduce:`, which follows the device setting only.
 - **Targets on the phone page** are at least 24 by 24 CSS pixels, with 44 as the aim.
 - **Text on the sign is sized for distance** and is never cut off. The smoke test checks for clipped text at every display size.
-- **The sign is not interactive.** It has no focusable elements. The phone page is the accessible equivalent, and anything added to the sign must also be reachable there.
+- **The sign is not interactive by default.** Without `TOUCH=1` it has no focusable elements. With it, every tap target is a real `button` with a label, a focus ring for keyboard focus only (`focus-visible:`) and at least 44 CSS pixels in each direction, and a sheet is a modal dialog that takes focus and closes with Escape. Tap targets are drawn only when touch is on, so the default sign does not change. The phone page remains the accessible equivalent, and anything added to the sign must also be reachable there.
 
 **Language.** The interface is English, declared as `lang="en-CA"`, with Canadian spelling. Dates, times and numbers are formatted with `Intl` in the `en-CA` locale. Interface text is written in place, in plain language and sentence case. It has not been extracted for translation.
 

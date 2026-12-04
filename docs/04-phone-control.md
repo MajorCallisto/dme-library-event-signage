@@ -2,7 +2,7 @@
 
 A learner can browse the sign's events on their own phone and choose which one the big screen features. This document covers the join flow, what a phone can do, how the control route and its store work, the protections in place and their limits, privacy, the optional usage statistics and the volume of requests involved.
 
-The code is in `src/app/join/Controller.tsx`, `src/app/api/control/route.ts`, `src/lib/store.ts` and `src/lib/control.ts`. Exact request and response shapes are in [07 - API Contracts](07-api-contracts.md#apicontrol). The choice of plain HTTP polling over WebSockets is explained in [the transport decision record](decisions/2026-12-02-phone-control-transport.md).
+The code is in `src/app/join/Controller.tsx` (with its themed pieces in `src/app/join/parts.tsx`), `src/app/api/control/route.ts`, `src/lib/store.ts` and `src/lib/control.ts`. Exact request and response shapes are in [07 - API Contracts](07-api-contracts.md#apicontrol). The choice of plain HTTP polling over WebSockets is explained in [the transport decision record](decisions/2026-12-02-phone-control-transport.md).
 
 **Status:** phone control has only run on a development machine with the in-memory store. The Redis path has not yet run against a real store. The preferred deployment is an online host, where phone control must use the Redis store, so that path is the critical untested item and must be tested on the first online deployment. See [Hosting](decisions/2026-12-03-hosting.md).
 
@@ -16,7 +16,7 @@ The code is in `src/app/join/Controller.tsx`, `src/app/api/control/route.ts`, `s
 
 The join code comes from `NEXT_PUBLIC_JOIN_CODE` (default `TMULIB`) and is not case sensitive. The form accepts at most six characters and enables "Join" from four, so the code should be four to six letters or digits. The application does not check the setting itself.
 
-There is no account and no login. Signing in happens later, on LibCal, and only if the learner chooses to register.
+There is no account and no login here. Registering happens on LibCal, and only if the learner chooses to: LibCal's form asks for a name and a TMU email address, and needs no TMU login.
 
 The phone must be able to reach the server that the sign uses. The footer QR code carries `PUBLIC_URL`, read on the server when the sign is requested (the older name, `NEXT_PUBLIC_PUBLIC_URL`, is still read if `PUBLIC_URL` is unset), or the address the sign was opened with if neither is set. If that address is a local one, such as `localhost`, no phone could open it, so the footer offers the Library's public events calendar instead of phone browsing. On the preferred online host this is a public HTTPS address, which phones reach over the internet from any network, on campus Wi-Fi or mobile data. The question of network reachability arises only if a local fallback is used: with the server on a device behind the display, phones can join only where the campus network lets them reach that device, and not on mobile data. That case has not been tested. See [05 - Deployment and Operations](05-deployment-and-operations.md#how-phones-reach-the-device).
 
@@ -27,11 +27,30 @@ The phone must be able to reach the server that the sign uses. The footer QR cod
 | Tap an event in the list | The sign features that event for everyone |
 | Previous and Next | Step the featured event back or forward through the phone's list |
 | All events, In person, Online | Filter the list on the sign and on every connected phone, and feature the first match |
-| "Sign up on LibCal" or "See details on LibCal" | Opens the featured event's LibCal page in a new tab on the phone |
+| "Sign up" or "See details" | "Sign up" opens LibCal's registration for the featured event directly, in a new tab on the phone: the event page scrolled to its registration section, where "Begin Registration" is the first thing shown. "See details", for an event without registration, opens the event page |
 
 The phone page lists up to 14 events that have not ended. An event in progress shows a "Happening now" badge in its list item and in the "On the screen now" panel, as on the sign. Its "On the screen now" panel mirrors what the sign is featuring, including changes made by other phones, and is announced politely to screen readers.
 
-Control is shared. There is one sign and one picture: the most recent choice from any phone wins, and a filter applies to everyone. That is all a phone can do. It cannot change event data, see other phones or reach anything beyond the public list.
+Control is shared. There is one sign and one picture: the most recent choice from any phone, or a tap on a touchscreen sign (`TOUCH=1`, see [03 - Sign Display](03-sign-display.md#touch)), wins, and a filter applies to everyone.
+
+## Signing up from the phone
+
+The learner signs up on their own phone, on LibCal, and nothing they type passes through this application. "Sign up" takes them straight to the registration section of the event's LibCal page (`#event-pre-registration`), one tap from the form, and the line beneath the button says that LibCal will ask for their name and TMU email.
+
+A sign-up form inside the phone page was considered and is not possible today. LibCal does not allow its pages inside another site's page (`X-Frame-Options: deny`), and its documented API, which could register a learner from this application, needs OAuth client credentials that the project does not have. Replaying the private requests behind LibCal's own form was ruled out. If the Library issues credentials and a privacy review agrees, a server route could take the place of the link behind a setting; the link is built in one place for that reason. The findings and the decisions the Library needs to make are in [Touch on the sign and direct sign-up](decisions/2026-12-04-touch-and-direct-sign-up.md).
+
+## The phone page in each theme
+
+The phone page is drawn in the sign's theme (`THEME`, or `?theme=` while `THEME_PREVIEW=1`), as a phone-sized sibling of the sign: the same role tokens and fonts, at a phone's scale. The theme's radii and shadows are halved, so a rounded panel on the sign is a rounded card of the same proportions on a phone.
+
+| Theme | On the phone |
+| --- | --- |
+| `tmu-libraries` | The lock-up over a black rule; "Workshops and events" in bold; "On the screen now" in a black frame with a TMU Blue left edge and a gold label; gold date blocks; hairlines between events; square corners |
+| `dme-puncher` | Cream ground with the sky and lemon pools and faint rings; the DME Lab mark and name; pill-shaped filters; rounded white cards with soft blue-tinted shadows; a gold date block for the event on the screen and pale sky ones for the rest |
+| `library` | The lock-up on a white band over the blue gradient and grain; "Workshops and" in a light italic over a bold "events"; thin white rules; white "Sign up" button; translucent date blocks with gold for the event on the screen |
+| `acid-rave` | The lime ticker; the DME Lab mark and name; near-black ground with the violet, pink and cyan light standing still; the headline and the title in lime; events in tilted lime, pink, cyan and violet bands, the one on the screen ringed in lime |
+
+The event on the screen is marked by colour and by an "On screen" tag, never by colour alone. Every text colour is checked for AA contrast, including the new pairs on the phone (the selected event over the background and its tag) and the sign-up sheet. The phone uses the still version of each ground. The library poster's pale highlights are left out there, because on a phone they would sit behind text. `acid-rave`'s animated background is not loaded on a phone: three large blurred layers moving all the time cost battery and smooth scrolling and add motion to a page people read. The ticker scrolls and the "Happening now" dot pings, and both stop with `MOTION=reduced` or `off` or the phone's own reduced-motion setting. That is all a phone can do. It cannot change event data, see other phones or reach anything beyond the public list.
 
 ## The control route
 
@@ -44,6 +63,7 @@ One route, `/api/control`, serves both sides.
 | POST `poll` | A phone | Stay connected and learn what is on the sign |
 | POST `set` | A phone | Set the filter and the featured event |
 | POST `leave` | A phone | Leave at once when the page is closed |
+| POST `touch` | The sign, only with `TOUCH=1` | A learner tapped a row on a touchscreen sign: feature that event, as a phone pick would. It needs the join code but no pass, and is refused when `TOUCH` is off |
 
 Every answer that reports state carries the same fields: whether the sign is being driven, the filter, the featured event, the number of connected phones, the server's clock and the build identifier.
 
@@ -85,7 +105,7 @@ The store holds two kinds of data:
 | --- | --- | --- |
 | A phone checks in | Every 1.5 seconds, while its page is visible | Fixed in code |
 | A phone counts as connected | If it checked in within the last 12 seconds | Fixed in code |
-| The sign is "driven" | While at least one phone is connected and one has made a change within `IDLE_SECONDS` | Default 30, range 5 to 600 |
+| The sign is "driven" | While the last change was made within `IDLE_SECONDS` and either at least one phone is connected or that change was a tap on the sign | Default 30, range 5 to 600 |
 | The sign checks for phones | Every second while one is connected, otherwise every `POLL_IDLE_SECONDS` | Default 3, range 1 to 60 |
 
 In practice:
@@ -138,7 +158,7 @@ Notes:
 
 - The caller's address itself is never stored by the application, only the derived tag.
 - No cookies are set. The phone page writes nothing to browser storage. The one exception is Google Analytics with `GA_STORE_COOKIES` on, described under "Usage statistics".
-- No names, emails, student numbers or device details are requested or stored. The "Guest" label is taken from the random identifier.
+- No names, emails, student numbers or device details are requested or stored. The "Guest" label is taken from the random identifier. "Sign up" sends the learner to LibCal, where any details are entered, and on a touchscreen sign the sign-up sheet hands off to the learner's phone, so nothing personal is typed on the shared screen.
 - In memory mode the record lasts until the process stops, and it holds nothing beyond what the table lists. Entries for phones that have gone are deleted at the sign's next check, and expired counters are cleared once a minute.
 - The hosting platform and the store provider may keep their own request logs, which can include network addresses. With online hosting preferred, this applies to the planned deployment. Their retention terms are outside this code and must be checked before launch.
 - Signing up takes place on LibCal under its own privacy terms.

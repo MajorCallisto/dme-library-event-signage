@@ -1,6 +1,6 @@
 # 03 - Sign Display
 
-This document describes what the sign shows and how it behaves: the layout, the featured card, the list, the connector between them, animation, the carousel, the footer, what happens when something fails, themes, branding and accessibility. The code is in `src/components/Screen.tsx`, `src/components/Qr.tsx`, `src/components/CalendarScreen.tsx` and `src/app/globals.css`, with the settings in `src/lib/settings.ts` and the shared theme in `packages/prototype-theme/`.
+This document describes what the sign shows and how it behaves: the layout, the featured card, the list, the connector between them, animation, the carousel, the footer, what happens when something fails, themes, branding and accessibility. The code is in `src/components/Screen.tsx`, `src/components/touch.tsx`, `src/components/Qr.tsx`, `src/components/CalendarScreen.tsx` and `src/app/globals.css`, with the settings in `src/lib/settings.ts` and the shared theme in `packages/prototype-theme/`.
 
 Colours, type and corners are described here as they are in the default theme, `tmu-libraries`. The other themes change them as set out in [Themes](#themes).
 
@@ -16,7 +16,7 @@ From top to bottom on a portrait display:
 4. **Coming up.** A list of four events.
 5. **Footer.** A QR code and instructions for browsing on a phone, with a status line while phones are connected, or, when phone browsing is not offered, a QR code for the Library's public events calendar.
 
-The sign takes no input. Nothing on it can be clicked, focused or typed into.
+By default the sign takes no input: nothing on it can be clicked, focused or typed into. On a touchscreen display, `TOUCH=1` lets a learner tap a row or the "Sign up" tile; see [Touch](#touch).
 
 ## Liquid layout and the design pixel
 
@@ -139,6 +139,20 @@ A phone that has joined but not yet picked anything does not stop the carousel. 
 
 A value outside its range, or one that is not a number, is ignored and the default is used. The accessibility audit recommends keeping `CAROUSEL_SECONDS` between 20 and 30.
 
+## Touch
+
+The sign can be shown on a touchscreen. `TOUCH=1` turns touch on; it is off by default, because the displays planned so far take no input. With it off, the sign is exactly as described in the rest of this document: screenshots of the default theme before and after touch was added, in portrait at 1080 x 1920 and in landscape at 1920 x 1080, are identical pixel for pixel. The reasons and the options considered are in [Touch on the sign and direct sign-up](decisions/2026-12-04-touch-and-direct-sign-up.md).
+
+**Tapping a row** features that event, by the same path as a pick from a phone: the sign features it at once and pauses its carousel, and tells the control route, so every connected phone shows it in "On the screen now". The sign takes over again after `IDLE_SECONDS` with no further tap or phone change. Each row carries a clear button over its whole area, so nothing about a row's look changes; the band and the connector moving to the tapped row are the response. Rows are at least 96 design pixels high, 96 CSS pixels on a 1080 x 1920 display, well over the 44 a finger needs. There is no hover effect, and text selection, the long-press menu and double-tap zoom are switched off on the sign. The buttons are labelled for screen readers ("Show ... on the screen") and show a focus ring only for keyboard focus.
+
+**Tapping "Sign up"** (or "Details") under the featured QR code opens a sheet over the sign: "Sign up on your phone", the event's title, a large QR code that opens the event's registration on LibCal, a line explaining that signing up asks for a name and TMU email and so happens on the learner's own phone, the short address and "Done". The sheet closes on "Done", on a tap outside it or on Escape, and by itself after a minute with no touch. Opening it also holds the event on the sign, like a tap on its row. The sign never opens LibCal itself: registration asks for personal details, which should not be typed on a shared public screen, and LibCal does not allow its pages to be shown inside another site's page.
+
+Touch works in every theme and every display shape; `acid-rave`'s tilted rows and its featured area take the same buttons. The smoke test taps the middle of every row and of the "Sign up" tile in each theme at four display shapes. Touch has not been tested on real touchscreen hardware.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `TOUCH` | Off | `1` on a touchscreen display: rows and the "Sign up" tile can be tapped. Read when the page is requested; a sign already showing follows a restart within a few seconds |
+
 ## The footer
 
 The footer is TMU Blue with white type. It always holds one QR code and shows one of two things.
@@ -248,7 +262,7 @@ The background is loaded with `next/dynamic` only while its theme is showing (`s
 - `acid-rave` treats its mock-up as the specification: every position, size, typeface, weight, tracking, line height, colour, shadow and animation is the design's (checked element by element against the design at 1080 x 1920). What remains different comes from real data or later requests: a two-digit day is set at 400 design pixels rather than 520 so that it stays clear of the date ring; the facts have a thin outline in the ground colour that shows only where the day is behind them (see Contrast); the connector's corners are evenly spaced rather than hand-placed; the zigzag's movement is new; and the giant day, the starburst and the connector take the selected row's colour, where the design has them pink, pink and lime, and the selected row keeps its own colour rather than turning lime.
 - Landscape layouts are the sign's own; the mock-ups are portrait only.
 
-**The phone page** takes each theme's colours and fonts, without decorative backgrounds, rounded panels or animation: in `library` it is white type on solid blue under a white header with the lock-up, in `dme-puncher` black type on cream with blue-tinted rules, and in `acid-rave` white and lime type in Space Mono on near-black, with the lock-up on a white band.
+**The phone page** is a phone-sized sibling of the sign in each theme: the same role tokens, fonts and structure at a phone's scale, over a still version of the theme's ground. See [04 - Phone Control](04-phone-control.md#the-phone-page-in-each-theme).
 
 **Contrast.** Every text colour in every theme is checked against WCAG 2.2 AA (4.5:1 for body text, 3:1 for large text) by `pnpm contrast` and by the smoke test, over the part of any background that is hardest for it (`--color-backdrop-worst`, and `--color-backdrop-footer` for the footer). For `library` that colour was sampled from the rendered sign: every line of text was measured against the pixels behind it, with the grain averaged and the brightest 5% counted as the worst case. `acid-rave` was measured the same way, at 14 moments across its slowest blob cycle, because its text sits straight on the moving background: every line passes, the lowest being the event address in bold cyan at 5.7:1 (it needs 3:1). The one exception is the giant day, which reaches under the featured time and place (a little for one digit, more for two). It takes the selected row's colour, and in lime or cyan behind white or lime text there would be almost no contrast (pink would leave 3.0:1 and 3.5:1), so the facts have a thin outline in the ground colour under the letters, which shows only where the day is behind them. Measured at the letters' edges with each of the four colours behind them, the facts reach 7.6:1 or more (the place line over cyan is the lowest) and the other featured lines are unchanged. The ink on each row colour is 17.1:1 on lime, 5.7:1 on pink, 14.1:1 on cyan and 5.8:1 (white) on violet. Lowest ratios from `pnpm contrast` when last run: `tmu-libraries` 6.5:1 (the credit line), `dme-puncher` 6.2:1 (grey secondary text over the sky pool), `library` 4.7:1 (white on the pale date blocks) and `acid-rave` 4.2:1 (the bold cyan event address over the brightest mix of the pink and violet blobs, which as large text needs 3:1). QR codes are black on white in every theme.
 
@@ -286,6 +300,7 @@ The sign and the phone page were evaluated against WCAG 2.2 level AA on December
 - **Structure.** One main heading, headings for the featured title and "Coming up", row titles as third-level headings, a real list and the selected row marked with `aria-current`. The page language is `en-CA`.
 - **Text alternatives.** The logo has alternative text. Every QR code has a label, and its address is also printed as text. Decorative shapes are hidden from assistive technology.
 - **Colour.** All text is black or white on a brand colour in the default theme; the other themes are checked automatically for AA contrast (see [Themes](#themes)). Selection is never shown by colour alone.
+- **Touch.** With `TOUCH=1`, rows and the "Sign up" tile are real buttons with labels, and the sign-up sheet is a modal dialog that takes focus and closes with Escape.
 - **Known gap.** The featured event changes by itself and a sign cannot offer a pause control. To lessen this, the list stays still, a phone can hold an event on screen and the pace is a setting.
 - **Equivalent route.** The phone page presents the same events as text, buttons and links for people who cannot read the screen.
 
