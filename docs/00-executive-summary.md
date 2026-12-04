@@ -11,11 +11,11 @@ This document summarizes the vision, what has been built, the main decisions and
 
 ## Vision
 
-A learner walking past the sign should be able to see what is coming up and act on it at once: scan a QR code or read a short address, and arrive on the LibCal page for that event, where they register with their own TMU account.
+A learner walking past the sign should be able to see what is coming up and act on it at once: scan a QR code or read a short address, and arrive on the LibCal page for that event, where they register with their name and TMU email address.
 
 The sign needs no attention from staff. Events come straight from the Libraries' LibCal calendar, so an event added or changed in LibCal appears on the sign within minutes. Nobody maintains a second list.
 
-A learner can also browse from their own phone. Scanning a code in the footer opens a phone page that shows the same list. Whatever they pick is featured on the big screen, and the sign-up link opens on their phone. No account or login is needed to do this.
+A learner can also browse from their own phone. Scanning a code in the footer opens a phone page that shows the same list. Whatever they pick is featured on the big screen, and the sign-up link opens the event's LibCal registration on their phone. On a touchscreen display a learner can also tap the sign itself. No account or login is needed to do this.
 
 ## What exists today
 
@@ -27,13 +27,13 @@ One small web application, built with Next.js 15, React 19, TypeScript and Tailw
 | Events feed (`/api/events`) | Reads LibCal calendar 8236, "TMU Libraries Workshops", every five minutes by default (`EVENTS_REFRESH_SECONDS`), with a bundled sample as a fallback | [02 - Events Data](02-events-data.md) |
 | Time (`/api/time`) | Takes the time from an open time server, so the sign does not depend on the clock of the player behind the display | [02 - Events Data](02-events-data.md#the-time-route) |
 | Phone page (`/join`) and control route (`/api/control`) | Lets a phone join with the code on the sign, pick an event, step through events and filter the list | [04 - Phone Control](04-phone-control.md) |
-| Smoke test | An end-to-end script with 50 checks, up to 58 with a second server on a local address and theme previews on, that drives the sign and a phone page in Chrome, checks that failures stay quiet and checks every theme's contrast | [05 - Deployment and Operations](05-deployment-and-operations.md#testing-and-quality-gates) |
+| Smoke test | An end-to-end script that drives the sign and a phone page in Chrome, checks that failures stay quiet, checks every theme's contrast and, with touch on, taps the sign. 100 checks with a second server on a local address, theme previews and touch on | [05 - Deployment and Operations](05-deployment-and-operations.md#testing-and-quality-gates) |
 
 The sign is liquid: it fills whatever display it is on. Portrait 1080 x 1920 is the primary layout and a landscape display gets two columns.
 
 ```stattiles
 caption: Key figures, as recorded in the documents linked from the table above
-50 | Checks in the smoke test, up to 58 with a second local server and theme previews
+100 | Checks in the smoke test with a second local server, theme previews and touch on
 5/minutes | Default interval between LibCal reads
 111 | Lowest Chrome or Chromium version for the display
 0 | Accounts or logins a phone needs to browse the sign
@@ -44,7 +44,8 @@ caption: Key figures, as recorded in the documents linked from the table above
 | Decision | Choice | Rationale |
 | --- | --- | --- |
 | Events source | LibCal's public JSON list endpoint (`ajax/calendar/list`) for calendar 8236, read without a key | It is the endpoint the public calendar page itself calls, so it works today with no credentials. It is not HTML scraping and not the authenticated LibCal API. It is undocumented and could change, so a bundled sample is shown if it fails. The feed marks the sample, but the sign shows it without comment. See [the decision record](decisions/2026-12-02-events-source.md) |
-| Sign-up path | A QR code and a plain-text address to the event's own LibCal page | LibCal already handles TMU sign-in, registration and seat counts. The sign stores no registrations |
+| Sign-up path | A QR code and a plain-text address to the event's own LibCal page; on the phone, a link straight to the event's registration section on LibCal | LibCal already handles registration and seat counts. LibCal cannot be shown inside this application's pages, and registering from here would need LibCal API credentials and a privacy review. The sign stores no registrations. See [the decision record](decisions/2026-12-04-touch-and-direct-sign-up.md) |
+| Touch | Off by default. `TOUCH=1` on a touchscreen display lets a learner tap a row to feature it (the same path as a phone pick) and tap "Sign up" for a sheet with a large QR code, so the sign-up itself happens on the learner's own phone | Nothing personal is ever typed on a shared public screen. With touch off the sign is unchanged pixel for pixel. See [the decision record](decisions/2026-12-04-touch-and-direct-sign-up.md) |
 | Phone control transport | Plain HTTP polling of one route, backed by a small Redis store | It runs as an ordinary Next.js app with no socket server, on a hosting platform or on a single local server. On one long-running server the store can be the server's own memory. The cost is up to about a second of delay. It replaced an earlier WebSocket relay version. See [the decision record](decisions/2026-12-02-phone-control-transport.md) |
 | No login | A phone joins with the code printed on the sign and nothing else | Nothing that identifies a person is collected on a public screen. Real sign-in stays with LibCal. The code is a doorway, not a lock: all a phone can do is choose which public event is featured |
 | Liquid layout | Every size is a fraction of the display, in "design pixels" | One build fits a 1080 x 1920 panel, a 4K portrait panel and a landscape display with no settings |
@@ -111,6 +112,7 @@ A full pre-launch checklist is in [05 - Deployment and Operations](05-deployment
 | Decision | Events source | Why the public JSON list endpoint was chosen | [decisions/2026-12-02-events-source.md](decisions/2026-12-02-events-source.md) |
 | Decision | Phone control transport | Why HTTP polling replaced the WebSocket relay | [decisions/2026-12-02-phone-control-transport.md](decisions/2026-12-02-phone-control-transport.md) |
 | Decision | Time source | Why the sign takes its time from an open time server | [decisions/2026-12-02-time-source.md](decisions/2026-12-02-time-source.md) |
+| Decision | Touch and direct sign-up | Touch on the sign, the sign-up sheet, direct links to LibCal registration and what LibCal allows | [decisions/2026-12-04-touch-and-direct-sign-up.md](decisions/2026-12-04-touch-and-direct-sign-up.md) |
 | Decision | Hosting (online preferred) | Why an online host is preferred, the local fallbacks and the questions still to answer | [decisions/2026-12-03-hosting.md](decisions/2026-12-03-hosting.md) |
 | Audit | Accessibility, December 2, 2026 | Evaluation of the sign and phone page against WCAG 2.2 level AA | [audits/2026-12-02-accessibility.md](audits/2026-12-02-accessibility.md) |
 | Audit | Code audit, December 3, 2026 | Review of the code for defects and risks | [audits/2026-12-03-code-audit.md](audits/2026-12-03-code-audit.md) |

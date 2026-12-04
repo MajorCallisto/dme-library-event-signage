@@ -22,10 +22,17 @@ export interface ControlState {
   theme: ThemeId;
   /** the MOTION setting the server is running with; the sign follows it */
   motion: Motion;
+  /** the TOUCH setting: true when the sign's own screen takes taps (rows feature an event, the Sign up tile opens a sheet) */
+  touch: boolean;
 }
 
-/** What a phone sends. Every request carries the join code shown on the sign; guestId is the signed pass that joining returns. */
+/**
+ * What a phone sends, and the one thing the sign sends. Every request carries the join code shown on the sign; guestId
+ * is the signed pass that joining returns. "touch" comes from the sign itself when a learner taps a row on a
+ * touchscreen (TOUCH=1); it carries no pass, because the sign never joins.
+ */
 export type ControlRequest =
+  | { action: "touch"; code: string; focusId: string }
   | { action: "join"; code: string }
   | { action: "poll"; code: string; guestId: string }
   | { action: "leave"; code: string; guestId: string }

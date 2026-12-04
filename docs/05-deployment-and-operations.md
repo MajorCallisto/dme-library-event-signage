@@ -235,6 +235,7 @@ Secrets live in the host's environment variable settings, or in `.env.local` on 
 | `GA_STORE_COOKIES` | Off | `1` or `true` lets Google Analytics set its cookies (analytics storage granted). Off: no cookies, cookieless measurements only. Has no effect without `GA_MEASUREMENT_ID`. Read at request time, like it. Needs a privacy review before it is turned on | No |
 | `THEME` | `tmu-libraries` | The sign's look: `tmu-libraries`, `dme-puncher`, `library` or `acid-rave` (see [03 - Sign Display](03-sign-display.md#themes)). Read on the server when a page is requested, so a restart, not a new build, changes it; a sign already showing switches within a few seconds. An unknown value falls back to `tmu-libraries`, with a warning in the server log. Only `tmu-libraries` is cleared for public display; the others need brand approval first | No |
 | `THEME_PREVIEW` | Off | `1` lets `?theme=<id>` on a page's address show that page in another theme, for screenshots and design review. Off: the parameter is ignored, so an address cannot restyle the sign. Leave it off on a public display | No |
+| `TOUCH` | Off | `1` when the sign's display is a touchscreen: a tap on a row features that event (through the control route, so phones see it and the sign takes over again after `IDLE_SECONDS`), and a tap on the featured event's "Sign up" tile opens a sheet with a large QR code for finishing the sign-up on the learner's own phone. Off: nothing on the sign can be tapped and the control route refuses the sign's tap request. Read at request time, like `THEME`. See [the decision record](decisions/2026-12-04-touch-and-direct-sign-up.md) | No |
 | `MOTION` | `full` | How much the sign and the phone page move: `full`, `reduced` (no sliding or sweeping, brief fades only, no countdown or ping animation) or `off` (nothing moves). The device's own reduced-motion setting is always honoured as `reduced`. Read at request time, like `THEME`. See [03 - Sign Display](03-sign-display.md#animation-and-motion) | No |
 | `CLIENT_ADDRESS_HEADER` | None | Off Vercel, the request header in which a proxy reports the caller's address, for example `x-real-ip`. Used only for rate limits | No |
 | `PORT` | 3000 | The port `pnpm start:host` listens on. `pnpm start` and `pnpm dev` always use 3200 | No |
@@ -332,24 +333,25 @@ PUBLIC_URL=http://events-signage.test pnpm dev     # or pnpm build, then pnpm st
 node scripts/smoke.mjs http://localhost:3200 smoke-out
 ```
 
-It opens the sign and a phone page in headless Chrome and runs 50 checks:
+It opens the sign and a phone page in headless Chrome and runs these checks:
 
 - The sign reaches the control route, features an event with its address, draws both QR codes, sends them in the server-rendered page and loads the logo. The phone link uses the public address.
 - The clock source is reported, and the list is the next four events from now.
 - Seven display sizes each fill the display with four rows, nothing cut off and the line joined.
 - A phone joins and is counted. Bad requests and another site's requests are refused with the expected status codes. Made-up phones are not counted.
-- Picking, Next and the filter reach the sign. The filter clears when the phone leaves. The sign logs no console errors.
+- Picking, Next and the filter reach the sign. The phone's "Sign up" link goes straight to the event's registration section on LibCal. The filter clears when the phone leaves. The sign logs no console errors.
+- Touch, when the server runs with `TOUCH=1`: every row is a button at least 44 CSS pixels high; tapping a row features that event, the control route reports it and the carousel holds it; a phone that joins shows it; the "Sign up" tile opens the sign-up sheet with a QR code for the event's registration and focus on "Done"; "Done" closes it. Without `TOUCH`, one check that nothing on the sign can be tapped and that the route refuses a tap.
 - Failures are quiet: when the control route stops answering, the footer shows the calendar QR code and returns to phone browsing when it answers again. The error pages of the sign and of the phone page point to the calendar and use no failure wording.
 - No request goes to Google: the phone page has the sign's security policy and its privacy line says it keeps no record. Neither the sign (its error screens included) nor the phone page asks any Google host for anything.
 - Themes and motion: the sign and the phone page carry the theme and motion level the control route reports (`<html data-theme>` and `data-motion`), a theme header sent by a browser is ignored, `?theme=` is ignored (unless the run is a preview run, below), every theme's text meets AA contrast (one check per theme, the same measurement as `pnpm contrast`) and `data-motion=off` stops every animation.
 
-Three more checks run when `SMOKE_NO_PUBLIC_URL` names a second server started on the same machine with `PUBLIC_URL` and `THEME_PREVIEW` unset, for example `http://localhost:3211`. They confirm that a sign on a local address offers the events calendar in its footer, that `?theme=` cannot restyle it and, if that server was started with `MOTION=off`, that it carries `data-motion=off` and nothing on it moves (saved as `motion-off-portrait.png`). Without it, those checks are skipped and are not counted.
+Three more checks run when `SMOKE_NO_PUBLIC_URL` names a second server started on the same machine with `PUBLIC_URL` and `THEME_PREVIEW` unset, for example `http://localhost:3211`. They confirm that a sign on a local address offers the events calendar in its footer, that `?theme=` cannot restyle it, that (started without `TOUCH`) nothing on it can be tapped and its route refuses a tap and, if that server was started with `MOTION=off`, that it carries `data-motion=off` and nothing on it moves (saved as `motion-off-portrait.png`). Without it, those checks are skipped and are not counted.
 
-**Theme screenshots.** Start the server with `THEME_PREVIEW=1` and run the test with `SMOKE_THEME_PREVIEW=1`. It then opens the sign in every theme found in the stylesheet, in portrait and in landscape, checks that each fills the display with nothing cut off and the line joined, and saves `theme-<id>-portrait.png` and `theme-<id>-landscape.png`; these six checks take the place of the `?theme=` check. With both extras the run has 58 checks:
+**Theme screenshots.** Start the server with `THEME_PREVIEW=1` and run the test with `SMOKE_THEME_PREVIEW=1`. It then opens the sign in every theme found in the stylesheet, in portrait and in landscape, checks that each fills the display with nothing cut off and the line joined, and saves `theme-<id>-portrait.png` and `theme-<id>-landscape.png`; these checks take the place of the `?theme=` check. With `TOUCH=1` it also checks, in every theme and every display shape, that a finger at the middle of each row and of the "Sign up" tile lands on its button. It then opens the phone page in every theme and checks that it is drawn in that theme with its header and heading and no sideways scroll (`phone-theme-<id>.png`). With both extras and `TOUCH=1` the run had 100 checks on December 4, 2026:
 
 ```bash
-THEME_PREVIEW=1 PUBLIC_URL=http://events-signage.test pnpm start
-MOTION=off pnpm exec next start -p 3211        # second server: no PUBLIC_URL, no THEME_PREVIEW
+TOUCH=1 THEME_PREVIEW=1 PUBLIC_URL=http://events-signage.test pnpm start
+MOTION=off pnpm exec next start -p 3211        # second server: no PUBLIC_URL, no THEME_PREVIEW, no TOUCH
 SMOKE_THEME_PREVIEW=1 SMOKE_NO_PUBLIC_URL=http://localhost:3211 node scripts/smoke.mjs http://localhost:3200 smoke-out
 ```
 
@@ -368,7 +370,7 @@ To test a build while another server is already running from the same project fo
 
 It saves screenshots to the output folder and exits with a failure code if any check fails. Points to know:
 
-- It drives the sign it is pointed at: it joins, picks events and sets a filter. Do not point it at a sign that is on public display.
+- It drives the sign it is pointed at: it joins, picks events, sets a filter and, with `TOUCH=1`, taps the sign. Do not point it at a sign that is on public display.
 - Two checks expect event addresses on the default LibCal site.
 - It looks for Chrome in a standard Windows location. On any other system, set `CHROME_PATH`.
 - It tests a current desktop Chrome. It says nothing about an older browser on a player.

@@ -15,6 +15,7 @@ import { AcidBolt, AcidFeatured, AcidRow, acidAccent, boltPoints } from "./acid/
 import { ThemeBackdrop, hasBackdrop } from "./backdrops/ThemeBackdrop";
 import { FpsOverlay } from "./FpsOverlay";
 import { LoadingMark } from "./LoadingMark";
+import { RowTap, SignUpSheet, SignUpTap } from "./touch";
 
 const LIST_ROWS = 4;
 const POLL_ACTIVE_MS = 1000; // how often the sign asks what the phones want while one is connected
@@ -35,6 +36,9 @@ const designUnit = (w: number, h: number, acid: boolean) => {
 const REVEAL_MS = 1500; // the longest the sign stays hidden on first load while its fonts arrive
 const RELOAD_GAP_MS = 5 * 60_000;
 const RELOAD_RETRY_MS = 30_000; // how long to wait before asking again whether the server is ready for a reload
+// after a tap on the sign, a control answer that was already on its way (still saying "not driven") is not allowed
+// to start the carousel again before the tap itself has been stored
+const TAP_GRACE_MS = 3000;
 
 // when the server was last asked whether it is ready for a reload; module state, so it is gone after the reload
 let reloadCheckedAt = 0;
@@ -133,9 +137,11 @@ interface ScreenProps {
   initialTheme: string;
   /** show the frame-rate overlay (?debug=fps, only while THEME_PREVIEW=1 or in development) */
   debugFps?: boolean;
+  /** TOUCH=1: the display is a touchscreen, so rows can be tapped and the Sign up tile opens a sheet */
+  touch?: boolean;
 }
 
-export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSeconds, publicUrl, calendarUrl, initialTheme, debugFps = false }: ScreenProps) => {
+export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSeconds, publicUrl, calendarUrl, initialTheme, debugFps = false, touch: initialTouch = false }: ScreenProps) => {
   const [data, setData] = useState(initial);
   const [filter, setFilter] = useState<EventFilter>("all");
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -156,6 +162,11 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
   // the theme now on <html>; it changes when the server restarts with another THEME (see the control poll)
   const [theme, setTheme] = useState<string>(initialTheme);
   const acid = theme === "acid-rave";
+  // TOUCH, from the page and then from each control answer, so a restart that turns it on or off reaches the sign
+  const [touch, setTouch] = useState(initialTouch);
+  // the event whose sign-up sheet is open (touchscreen only)
+  const [sheet, setSheet] = useState<LibraryEvent | null>(null);
+  const tappedAt = useRef(0);
 
   const mainRef = useRef<HTMLElement>(null);
   const bandAt = useRef<Box | null>(null);
@@ -227,10 +238,15 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
           setTheme(s.theme);
         }
         if (isMotion(s.motion) && root.dataset.motion !== s.motion) root.dataset.motion = s.motion;
+        if (typeof s.touch === "boolean") setTouch(s.touch);
         misses.current = 0;
         setOnline(true);
         setGuests(s.guests);
-        if (s.driven) {
+        // an answer sent before a tap on this screen was stored would start the carousel again: let it pass
+        const beforeTap = !s.driven && Date.now() - tappedAt.current < TAP_GRACE_MS;
+        if (beforeTap) {
+          // keep what the tap set until the route has it
+        } else if (s.driven) {
           setFilter(s.filter);
           if (s.focusId) setFocusId(s.focusId);
           // a phone picked an event this sign has not heard of yet: fetch the list again so both show the same thing
@@ -239,8 +255,10 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
           // a filter belongs to the people using it: when they stop, show everything again
           setFilter("all");
         }
-        driven.current = s.driven;
-        setAuto(!s.driven);
+        if (!beforeTap) {
+          driven.current = s.driven;
+          setAuto(!s.driven);
+        }
         if (s.guests > 0) wait = POLL_ACTIVE_MS;
       } catch {
         if (++misses.current >= 2) setOnline(false);
@@ -253,6 +271,32 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
       clearTimeout(timer);
     };
   }, [pollIdleSeconds, refreshEvents]);
+
+  /**
+   * A tap on a row of this sign (touchscreen only). It takes the same path as a pick from a phone: the event is
+   * featured here at once and the carousel pauses, and the control route is told ("touch"), so every phone shows it
+   * and the sign takes over again after IDLE_SECONDS. If the route does not answer, the next control answer says
+   * nobody is driving and the carousel simply carries on.
+   */
+  const pick = useCallback((id: string) => {
+    tappedAt.current = Date.now();
+    driven.current = true;
+    setAuto(false);
+    setFocusId(id);
+    void fetchJson("/api/control", FETCH_TIMEOUT_MS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "touch", code: JOIN_CODE, focusId: id }),
+    }).catch(() => {});
+  }, []);
+  const openSheet = useCallback(
+    (e: LibraryEvent) => {
+      // the sheet holds the event on the sign too, like a tap on its row
+      pick(e.id);
+      setSheet(e);
+    },
+    [pick],
+  );
 
   // keep the featured event valid when the clock, the filter or the data moves the list on
   useEffect(() => {
@@ -435,7 +479,12 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
   const [clockTime, clockSuffix] = splitTime(clock?.time ?? " ");
 
   return (
-    <main ref={mainRef} data-time-source={timeSource} className={`screen fixed inset-0 flex flex-col overflow-hidden bg-surface text-ink acid:leading-[1.3] ${acid ? acidAccent(rows.findIndex((e) => e.id === focusKey)) : ""}`}>
+    <main
+      ref={mainRef}
+      data-time-source={timeSource}
+      data-touch={touch || undefined}
+      className={`screen fixed inset-0 flex flex-col overflow-hidden bg-surface text-ink acid:leading-[1.3] ${acid ? acidAccent(rows.findIndex((e) => e.id === focusKey)) : ""} ${touch ? TOUCH_SURFACE : ""}`}
+    >
       {/* the theme's static background (nothing in tmu-libraries); main is fixed, so this sits behind everything */}
       <div aria-hidden="true" className="theme-backdrop" />
       {/* the theme's animated background, loaded only for a theme that has one (acid-rave) */}
@@ -477,9 +526,9 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
       <div className="relative z-10 flex min-h-0 flex-1 flex-col px-56 landscape:grid landscape:grid-cols-2 landscape:grid-rows-1 landscape:gap-96 landscape:pb-12 portrait:tmu:pb-28 landscape:tmu:pb-20 puncher:px-64 library:px-84 acid:px-0 acid:landscape:pb-20 acid:landscape:grid-cols-[calc(var(--u)*842)_minmax(0,1fr)] acid:landscape:gap-48 acid:landscape:pr-56 square:flex square:gap-0 squat:grid-cols-[calc(var(--u)*860)_minmax(0,1fr)] squat:gap-64">
         {focus ? (
           acid ? (
-            <AcidFeatured event={focus} live={live(focus)} auto={auto} carouselSeconds={carouselSeconds} theme={theme} />
+            <AcidFeatured event={focus} live={live(focus)} auto={auto} carouselSeconds={carouselSeconds} theme={theme} onSignUp={touch ? () => openSheet(focus) : undefined} />
           ) : (
-            <Featured event={focus} live={live(focus)} auto={auto} carouselSeconds={carouselSeconds} theme={theme} />
+            <Featured event={focus} live={live(focus)} auto={auto} carouselSeconds={carouselSeconds} theme={theme} onSignUp={touch ? () => openSheet(focus) : undefined} />
           )
         ) : (
           <p className="py-80 fs-40 acid:px-56">No upcoming events to show. Check back soon.</p>
@@ -498,9 +547,9 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
           <ul data-bleed={acid || undefined} className="flex min-h-0 flex-1 flex-col puncher:gap-14 puncher:pt-16 library:gap-6 library:pt-18 acid:mt-14 acid:gap-26 acid:portrait:-mr-20 acid:landscape:gap-20">
             {rows.map((e, i) =>
               acid ? (
-                <AcidRow key={e.id} event={e} index={i} active={e.id === focusKey} live={live(e)} />
+                <AcidRow key={e.id} event={e} index={i} active={e.id === focusKey} live={live(e)} onPick={touch ? pick : undefined} />
               ) : (
-                <Row key={e.id} event={e} active={e.id === focusKey} live={live(e)} />
+                <Row key={e.id} event={e} active={e.id === focusKey} live={live(e)} onPick={touch ? pick : undefined} />
               ),
             )}
             {/* keep four slots, so a short list does not stretch its rows */}
@@ -619,6 +668,7 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
         </div>
         <Credit />
       </footer>
+      {sheet && touch && <SignUpSheet event={sheet} onClose={() => setSheet(null)} />}
       {debugFps && <FpsOverlay />}
       {/* The cover that holds the first load back (see revealed): a sheet of the ground colour over the sign rather
           than the sign at opacity 0, so the sign underneath is already drawn (the acid rave blobs take a moment),
@@ -636,6 +686,12 @@ export const Screen = ({ initial, carouselSeconds, pollIdleSeconds, refreshSecon
     </main>
   );
 };
+
+/**
+ * On a touchscreen: no text selection, no long-press menu and no double-tap zoom anywhere on the sign, so a tap
+ * that lingers or repeats does nothing but tap.
+ */
+const TOUCH_SURFACE = "select-none touch-manipulation [-webkit-touch-callout:none]";
 
 /** The label for the filter a phone has applied. */
 const FilterLabel = ({ filter }: { filter: EventFilter }) => (
@@ -725,7 +781,17 @@ const TITLE_THEMES = [
   "library:text-[length:calc(var(--u)*90*var(--fit,1))] library:leading-none library:tracking-[-0.025em] library:landscape:text-[length:calc(var(--u)*76*var(--fit,1))]",
 ].join(" ");
 
-const Featured = ({ event: e, live, auto, carouselSeconds, theme }: { event: LibraryEvent; live: boolean; auto: boolean; carouselSeconds: number; theme: string }) => {
+interface FeaturedProps {
+  event: LibraryEvent;
+  live: boolean;
+  auto: boolean;
+  carouselSeconds: number;
+  theme: string;
+  /** touchscreen only: the QR code and its label become a button that opens the sign-up sheet */
+  onSignUp?: () => void;
+}
+
+const Featured = ({ event: e, live, auto, carouselSeconds, theme, onSignUp }: FeaturedProps) => {
   const title = useRef<HTMLHeadingElement>(null);
   useFitTitle(title, `${e.id}|${e.title}|${live}|${theme}`);
   return (
@@ -789,7 +855,7 @@ const Featured = ({ event: e, live, auto, carouselSeconds, theme }: { event: Lib
             </p>
           </div>
           {/* In the editorial themes the code and the label are one tile in a thick black frame */}
-          <div className="flex w-240 shrink-0 animate-qr-in flex-col items-center motion-calm:animate-fade-in editorial:overflow-hidden editorial:rounded-qr editorial:bd-6 editorial:border-qr-frame editorial:bg-qr-light puncher:w-268 puncher:self-end library:w-232 library:self-start">
+          <div className={`${onSignUp ? "relative " : ""}flex w-240 shrink-0 animate-qr-in flex-col items-center motion-calm:animate-fade-in editorial:overflow-hidden editorial:rounded-qr editorial:bd-6 editorial:border-qr-frame editorial:bg-qr-light puncher:w-268 puncher:self-end library:w-232 library:self-start`}>
             <Qr
               value={e.url}
               label={`QR code to sign up for ${e.title}`}
@@ -798,6 +864,7 @@ const Featured = ({ event: e, live, auto, carouselSeconds, theme }: { event: Lib
             <p className="mt-10 w-full rounded-control bg-inverse py-4 text-center fs-28 font-bold leading-snug text-inverse-ink editorial:mt-0 editorial:flex editorial:items-center editorial:justify-center editorial:rounded-none editorial:py-0 puncher:h-62 puncher:fs-30 library:h-54 library:fs-26">
               {e.registration ? "Sign up" : "Details"}
             </p>
+            {onSignUp && <SignUpTap event={e} onOpen={onSignUp} />}
           </div>
         </div>
         {/* the address, and while the sign is cycling by itself a bar that counts down to the next event; its length
@@ -829,7 +896,7 @@ const Featured = ({ event: e, live, auto, carouselSeconds, theme }: { event: Lib
  * puncher theme each row is a rounded panel; the selected one is clear, so the band behind it shows its colour.
  * In the library theme the gold date block marks the featured row, so its "Featured" tag is for screen readers.
  */
-const Row = ({ event: e, active, live }: { event: LibraryEvent; active: boolean; live: boolean }) => (
+const Row = ({ event: e, active, live, onPick }: { event: LibraryEvent; active: boolean; live: boolean; onPick?: (id: string) => void }) => (
   <li
     data-row={e.id}
     aria-current={active}
@@ -856,6 +923,7 @@ const Row = ({ event: e, active, live }: { event: LibraryEvent; active: boolean;
         {seatsText(e)}
       </p>
     </div>
+    {onPick && <RowTap event={e} active={active} onPick={onPick} />}
   </li>
 );
 

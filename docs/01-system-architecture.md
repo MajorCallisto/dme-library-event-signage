@@ -45,11 +45,12 @@ flowchart LR
 | Component | Source | Role |
 | --- | --- | --- |
 | Sign page | `src/app/page.tsx`, `src/components/Screen.tsx` | Renders the sign. The page fetches the first set of events on the server, then the browser keeps itself current |
-| Phone page | `src/app/join/page.tsx`, `src/app/join/Controller.tsx` | The join form and the event browser a learner uses on their phone |
+| Phone page | `src/app/join/page.tsx`, `src/app/join/Controller.tsx`, `src/app/join/parts.tsx` | The join form and the event browser a learner uses on their phone, drawn in the sign's theme |
+| Touch on the sign | `src/components/touch.tsx` | Only with `TOUCH=1`: tap targets over the rows and the "Sign up" tile, and the sign-up sheet. See [03 - Sign Display](03-sign-display.md#touch) |
 | Events module | `src/lib/events.ts` | Fetches LibCal, maps and filters events, falls back to the bundled sample |
 | Events route | `src/app/api/events/route.ts` | Serves the events module's result as JSON |
 | Time route | `src/app/api/time/route.ts` | Answers with the current time, corrected against an open time server |
-| Control route | `src/app/api/control/route.ts` | Holds what the phones have asked the sign to show |
+| Control route | `src/app/api/control/route.ts` | Holds what the phones, or taps on a touchscreen sign (`TOUCH=1`), have asked the sign to show |
 | Store module | `src/lib/store.ts` | One small shared record plus rate-limit counters, in Redis or in memory |
 | Shared shapes and helpers | `src/lib/types.ts`, `src/lib/control.ts`, `src/lib/format.ts` | TypeScript types, the join code, date and text formatting |
 | QR code component | `src/components/Qr.tsx` | Draws QR codes in the browser as inline SVG, using the `qrcode` package. No outside service is called |
@@ -82,7 +83,8 @@ The events module and the store module import `server-only`, so they cannot be b
 1. **Events.** The sign page calls the events module on the server and passes the result to the browser as its starting data. After that the browser asks `/api/events` every `EVENTS_REFRESH_SECONDS` (five minutes by default). The phone page asks the same route when it joins and at the same interval while joined. The server keeps the list from LibCal for the same interval. See [02 - Events Data](02-events-data.md).
 2. **Time.** The sign asks `/api/time` at start and every ten minutes, and keeps the difference between that answer and its own clock. See [02 - Events Data](02-events-data.md#the-time-route).
 3. **Control.** The sign sends a GET to `/api/control` every second while a phone is connected and every `POLL_IDLE_SECONDS` (default 3) otherwise. A phone sends a POST to join, one every 1.5 seconds to stay connected and one for each change. See [04 - Phone Control](04-phone-control.md).
-4. **Sign-up.** The sign shows a QR code and address for the featured event. The phone page shows a link. Both lead to the event's LibCal page. Registration never passes through this application.
+4. **Sign-up.** The sign shows a QR code and address for the featured event. The phone page shows a link straight to the event's registration section on LibCal, and on a touchscreen sign the "Sign up" tile opens a sheet with a QR code to the same place. Registration never passes through this application.
+5. **Touch.** On a touchscreen sign (`TOUCH=1`), a tap on a row features the event at once and sends a POST `touch` to `/api/control`, which stores it as a pick, so phones show it and the sign takes over again after `IDLE_SECONDS`.
 
 ### A phone joins and picks an event
 

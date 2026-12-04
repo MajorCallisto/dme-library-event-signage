@@ -13,6 +13,7 @@ import { resolveMotion, resolveTheme, type Motion, type ThemeId } from "tmu-prot
  *   THEME                   the look: tmu-libraries (default), dme-puncher or library
  *   THEME_PREVIEW           1 lets ?theme=<id> on a page's address override THEME, for design review
  *   MOTION                  full (default), reduced or off
+ *   TOUCH                   1 when the sign's screen is a touchscreen: rows can be tapped and the Sign up tile opens a sheet
  */
 
 export const LIBCAL_BASE = (process.env.LIBCAL_BASE || "https://calendar.library.torontomu.ca").replace(/\/+$/, "");
@@ -84,3 +85,10 @@ export const motionSetting = (): Motion => {
   warnOnce("MOTION", problem);
   return motion;
 };
+
+/**
+ * True when TOUCH=1: the sign is on a touchscreen. Off by default, because the displays planned so far take no
+ * input: then the sign draws nothing tappable and the control route refuses the sign's "touch" request, so a
+ * public address offers no way to change the sign without joining from a phone.
+ */
+export const touchSetting = () => process.env.TOUCH?.trim() === "1";

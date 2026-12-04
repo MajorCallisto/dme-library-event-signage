@@ -6,7 +6,7 @@ These routes serve the application's own pages. They are not a published interfa
 
 For how the routes fit together, see [01 - System Architecture](01-system-architecture.md). The settings that change these behaviours are in [05 - Deployment and Operations](05-deployment-and-operations.md), conventions for the handlers are in [06 - Coding Standards](06-coding-standards.md) and known defects are in [the code audit](audits/2026-12-03-code-audit.md).
 
-None of the routes needs a key or a login. Only the POST actions are checked, by join code and signed pass.
+None of the routes needs a key or a login. Only the POST actions are checked, by join code and signed pass (and, for the sign's own `touch` action, by join code and the `TOUCH` setting).
 
 ## GET /api/events
 
@@ -95,11 +95,11 @@ Background is in [04 - Phone Control](04-phone-control.md). Every response from 
 
 ### `ControlState`
 
-Returned by GET and by the `join`, `poll` and `set` actions.
+Returned by GET and by the `join`, `poll`, `set` and `touch` actions.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `driven` | boolean | `true` while at least one phone is connected and one has made a change within `IDLE_SECONDS` |
+| `driven` | boolean | `true` while the last change was made within `IDLE_SECONDS` and either at least one phone is connected or that change was a tap on the sign (`touch`) |
 | `filter` | `"all"`, `"in_person"` or `"online"` | The filter in force. Always `"all"` when `driven` is `false` |
 | `focusId` | string or null | The id of the event to feature. Always `null` when `driven` is `false` |
 | `guests` | number | Phones connected now |
@@ -107,13 +107,14 @@ Returned by GET and by the `join`, `poll` and `set` actions.
 | `build` | string | The server's build id: the id Next.js writes once per build, or the deployment id on Vercel. It does not change on a restart. The sign remembers the first value it receives and reloads when a later one differs. Empty when no build id can be found, for example on a development server, and the sign then never reloads for a new build |
 | `theme` | `"tmu-libraries"`, `"dme-puncher"`, `"library"` or `"acid-rave"` | The `THEME` setting the server is running with, read on every request (an unknown value is reported as `"tmu-libraries"`). A sign showing another theme switches to it in place by changing `<html data-theme>`, unless it was opened with a `?theme=` preview. See [03 - Sign Display](03-sign-display.md#themes) |
 | `motion` | `"full"`, `"reduced"` or `"off"` | The `MOTION` setting the server is running with. The sign sets `<html data-motion>` to it |
+| `touch` | boolean | The `TOUCH` setting: `true` when the sign's display is a touchscreen. The sign draws its tap targets and the sign-up sheet only while it is `true`. See [the decision record](decisions/2026-12-04-touch-and-direct-sign-up.md) |
 
 ### GET
 
 No parameters, no join code and no pass. Phones that have gone quiet are tidied out of the record as a side effect.
 
 ```json
-{ "driven": true, "filter": "in_person", "focusId": "1234567", "guests": 2, "now": 1767268800000, "build": "example-build", "theme": "tmu-libraries", "motion": "full" }
+{ "driven": true, "filter": "in_person", "focusId": "1234567", "guests": 2, "now": 1767268800000, "build": "example-build", "theme": "tmu-libraries", "motion": "full", "touch": false }
 ```
 
 | Status | Body | When |
@@ -132,8 +133,8 @@ The body is a JSON object with an `action` and the join `code`. Checks run in th
 | 3 | `Content-Length`, and the body itself, must not exceed 600 characters | 413 | "Request too large." |
 | 4 | The body must parse as a JSON object, not an array or other value | 400 | "Bad request." |
 | 5 | `code` must be a string equal to the join code, ignoring case and surrounding spaces | 403 | "That code does not match the screen." |
-| 6 | For every action except `join`: `guestId` must be a valid, unexpired pass issued by this deployment | 401 | "Join again to continue." |
-| 7 | `action` must be `join`, `poll`, `leave` or `set` | 400 | "Bad request." |
+| 6 | For every action except `join` and `touch`: `guestId` must be a valid, unexpired pass issued by this deployment | 401 | "Join again to continue." |
+| 7 | `action` must be `join`, `poll`, `leave`, `set` or `touch` | 400 | "Bad request." |
 | Any | The store fails or is not configured | 503 | "The screen did not answer. Try again in a moment." |
 
 Because the pass is checked before the action name, an unknown action sent without a valid pass receives 401, not 400.
@@ -156,7 +157,7 @@ Response: `ControlState` plus two fields.
   "guestId": "00000000-0000-4000-8000-000000000000.example.EXAMPLE-SIGNATURE-NOT-REAL",
   "label": "Guest 0000",
   "driven": false, "filter": "all", "focusId": null, "guests": 1, "now": 1767268800000, "build": "example-build",
-  "theme": "tmu-libraries", "motion": "full"
+  "theme": "tmu-libraries", "motion": "full", "touch": false
 }
 ```
 
@@ -194,6 +195,28 @@ There is no rate limit on `poll` beyond the need for a valid pass. The phone pag
 | 400 | "Bad request." | `filter` is not one of the three values, or `focusId` is missing or is neither a string nor `null` |
 | 404 | "That event is no longer listed." | `focusId` is not in the current events, or the event has ended |
 
+### POST action: `touch`
+
+Sent by the sign itself, not by a phone, when a learner taps a row on a touchscreen sign. It needs no pass, because the sign never joins.
+
+```json
+{ "action": "touch", "code": "ABC123", "focusId": "1234567" }
+```
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `focusId` | string | Required, at most 40 characters. The id of a listed event that has not ended |
+
+The filter in force is kept while the sign is driven and set to `all` otherwise. The tap is stored like a pick from a phone, so the sign stays driven for `IDLE_SECONDS` and every phone sees the event.
+
+| Status | Body or message | When |
+| --- | --- | --- |
+| 200 | `ControlState`, with `driven` set to `true` | The tap was stored |
+| 403 | "Bad request." | The server runs without `TOUCH=1` |
+| 429 | "Too many requests. Try again in a moment." | More than 40 changes, `set` and `touch` together, from one address in the current ten-second window |
+| 400 | "Bad request." | `focusId` is missing, not a string or too long |
+| 404 | "That event is no longer listed." | `focusId` is not in the current events, or the event has ended |
+
 ### POST action: `leave`
 
 ```json
@@ -208,7 +231,7 @@ Removes the phone from the record at once and answers 200 with `{ "ok": true }`.
 | --- | --- | --- |
 | Request body | 600 characters | All POST actions |
 | Joins | 20 a minute for each address | `join` |
-| Changes | 40 every ten seconds for each address | `set` |
+| Changes | 40 every ten seconds for each address | `set` and `touch` |
 | Connected phones | 60 | `join`, and `poll` from a dropped phone |
 | Pass lifetime | 12 hours | `poll`, `set`, `leave` |
 | Presence | A phone is dropped 12 seconds after its last request | The `guests` count |

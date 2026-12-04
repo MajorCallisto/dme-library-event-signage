@@ -39,7 +39,7 @@ export const notEnded = (e: LibraryEvent, nowLocal: string) => e.end > nowLocal;
 /** Started and not yet ended: the "Happening now" badge. */
 export const inProgress = (e: LibraryEvent, nowLocal: string) => e.start <= nowLocal && nowLocal < e.end;
 
-export const timeRange =(e: LibraryEvent) => `${eventParts(e.start).clock} to ${eventParts(e.end).clock}`;
+export const timeRange = (e: LibraryEvent) => `${eventParts(e.start).clock} to ${eventParts(e.end).clock}`;
 
 export const seatsText = (e: LibraryEvent) => {
   if (!e.registration) return "Drop in, no sign-up needed";
@@ -47,6 +47,20 @@ export const seatsText = (e: LibraryEvent) => {
   if (e.seatsLeft <= 0) return "Full";
   return `${e.seatsLeft} ${e.seatsLeft === 1 ? "seat" : "seats"} left`;
 };
+
+/**
+ * Where LibCal's event page keeps its registration section: the "Registration is required ... Begin Registration"
+ * block (id="event-pre-registration" in the page LibCal serves, observed December 2026). A link with this fragment
+ * opens the event page scrolled straight to it. If LibCal renames the block the link still opens the event page,
+ * at the top. See docs/decisions/2026-12-04-touch-and-direct-sign-up.md.
+ */
+export const LIBCAL_REGISTRATION_ANCHOR = "event-pre-registration";
+
+/**
+ * The address that takes a learner straight to signing up: the event page at its registration section when the
+ * event takes registration, otherwise the event page itself. Registration still happens entirely on LibCal.
+ */
+export const signUpUrl = (e: LibraryEvent) => (e.registration ? `${e.url}#${LIBCAL_REGISTRATION_ANCHOR}` : e.url);
 
 /** The sign-up address without the scheme, short enough to read and type. */
 export const shortUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");

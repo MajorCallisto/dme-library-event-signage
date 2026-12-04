@@ -5,6 +5,7 @@ import { eventParts, seatsText, shortUrl, timeRange } from "@/lib/format";
 import { Qr } from "../Qr";
 import { LiveBadge } from "../LiveBadge";
 import { useFitTitle } from "../fit";
+import { RowTap, SignUpTap } from "../touch";
 
 /*
  * The acid rave theme's featured area, rows and connector. They take the same props as the shared Featured and
@@ -26,6 +27,8 @@ interface Props {
   auto: boolean;
   carouselSeconds: number;
   theme: string;
+  /** touchscreen only: the QR code and its label become a button that opens the sign-up sheet */
+  onSignUp?: () => void;
 }
 
 /** The starburst behind the sign-up code: 32 points around a 370 square, as in the design. */
@@ -45,7 +48,7 @@ const STAR = Array.from({ length: 32 }, (_, i) => {
  * titles run to two lines. The title steps
  * down in size until it fits two or three lines (useFitTitle).
  */
-export const AcidFeatured = ({ event: e, live, auto, carouselSeconds, theme }: Props) => {
+export const AcidFeatured = ({ event: e, live, auto, carouselSeconds, theme, onSignUp }: Props) => {
   const title = useRef<HTMLHeadingElement>(null);
   useFitTitle(title, `${e.id}|${e.title}|${live}|${theme}`);
   const p = eventParts(e.start);
@@ -121,6 +124,7 @@ export const AcidFeatured = ({ event: e, live, auto, carouselSeconds, theme }: P
             <div className="absolute left-75 top-58 w-220 bd-6 border-qr-frame bg-qr-light">
               <Qr value={e.url} label={`QR code to sign up for ${e.title}`} className="m-12 size-184" />
               <p className="flex h-48 items-center justify-center bg-inverse font-display fs-22 uppercase text-inverse-ink">{e.registration ? "Sign up" : "Details"}</p>
+              {onSignUp && <SignUpTap event={e} onOpen={onSignUp} />}
             </div>
           </div>
         </div>
@@ -156,7 +160,7 @@ export const acidAccent = (selectedIndex: number) => (selectedIndex < 0 ? "" : A
  * with an ellipsis, and the meta line runs on to the screen's edge (in landscape, where the rows stop short of the
  * edge, it ends with an ellipsis too).
  */
-export const AcidRow = ({ event: e, active, live, index }: { event: LibraryEvent; active: boolean; live: boolean; index: number }) => {
+export const AcidRow = ({ event: e, active, live, index, onPick }: { event: LibraryEvent; active: boolean; live: boolean; index: number; onPick?: (id: string) => void }) => {
   const p = eventParts(e.start);
   return (
     <li
@@ -183,6 +187,7 @@ export const AcidRow = ({ event: e, active, live, index }: { event: LibraryEvent
           {p.clock} / {e.online ? "Online" : e.location} / {seatsText(e)}
         </p>
       </div>
+      {onPick && <RowTap event={e} active={active} onPick={onPick} />}
     </li>
   );
 };

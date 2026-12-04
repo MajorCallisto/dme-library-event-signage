@@ -15,7 +15,8 @@ pnpm dev     # the sign at http://localhost:3200, the phone page at http://local
 ## What you get
 
 - **The sign (`/`):** one featured event with its QR code and sign-up address, the next four events that have not ended (one in progress carries a "Happening now" badge) and a clock. It fills any display, portrait first. See [03 - Sign Display](docs/03-sign-display.md).
-- **The phone page (`/join`):** a learner joins with the code on the sign, with no account, and picks or filters what the sign features. Sign-up happens on LibCal. See [04 - Phone Control](docs/04-phone-control.md).
+- **The phone page (`/join`):** a learner joins with the code on the sign, with no account, and picks or filters what the sign features. It is drawn in the sign's theme. "Sign up" opens the event's registration on LibCal directly. See [04 - Phone Control](docs/04-phone-control.md).
+- **Touch (optional):** on a touchscreen display, `TOUCH=1` lets a learner tap a row to feature it and tap "Sign up" for a large QR code to finish on their own phone. See [Touch](docs/03-sign-display.md#touch).
 
 ## Settings
 
@@ -31,6 +32,7 @@ Every setting has a working default. To change one, copy `.env.example` to `.env
 | `THEME` | `tmu-libraries` | The sign's look: `tmu-libraries`, `dme-puncher`, `library` or `acid-rave` (animated, experimental). Read when a page is requested, so a restart changes it. Only `tmu-libraries` is cleared for public display; the others need brand approval first, and `acid-rave` a flash analysis as well. See [Themes](docs/03-sign-display.md#themes) |
 | `THEME_PREVIEW` | Off | `1` lets `?theme=<id>` on an address preview another theme, for example `/?theme=library`. Leave it off on a public display |
 | `MOTION` | `full` | `full`, `reduced` or `off`: how much the sign moves. The device's reduced-motion setting is honoured too |
+| `TOUCH` | Off | `1` on a touchscreen display: rows can be tapped to feature an event, and "Sign up" opens a sheet with a QR code for signing up on the learner's own phone. Read when a page is requested |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | None | Redis store for phone control, needed only where instances do not share memory. The token is a secret and stays in the host's settings |
 
 ## Test
@@ -74,6 +76,7 @@ The full list is the [pre-launch checklist](docs/05-deployment-and-operations.md
 | [Decision: hosting](docs/decisions/2026-12-03-hosting.md) | Why an online host is preferred, the local fallbacks and the questions still open |
 | [Decision: usage statistics](docs/decisions/2026-12-03-usage-statistics.md) | Optional Google Analytics on the phone page only, off by default, and its privacy settings |
 | [Decision: themes](docs/decisions/2026-12-03-themes.md) | Shared role tokens, three themes chosen on the server with `THEME`, and the `MOTION` setting |
+| [Decision: touch and direct sign-up](docs/decisions/2026-12-04-touch-and-direct-sign-up.md) | Touch on the sign behind `TOUCH`, the sign-up sheet, direct links to LibCal registration and what LibCal allows |
 | [Theme designs](docs/design/themes/README.md) | The mock-ups the themes come from, with credits and font licences |
 | [Research: LibCal data source](docs/research/libcal-data-source.md) | What the LibCal list endpoint offers and how it behaves |
 | [Research: display players and browser support](docs/research/display-players-and-browser-support.md) | Which browsers and players can show the sign |

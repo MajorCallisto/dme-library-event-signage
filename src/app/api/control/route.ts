@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { getEvents } from "@/lib/events";
 import { STORE_TOKEN, store } from "@/lib/store";
 import { notEnded, torontoIso } from "@/lib/format";
-import { motionSetting, numberSetting, themeSetting } from "@/lib/settings";
+import { motionSetting, numberSetting, themeSetting, touchSetting } from "@/lib/settings";
 import { FILTERS, JOIN_CODE, type ControlState } from "@/lib/control";
 import type { EventFilter } from "@/lib/types";
 
@@ -18,7 +18,9 @@ export const dynamic = "force-dynamic";
  *   GET   the sign asks what the phones want shown. It asks every second while a phone is
  *         connected and every few seconds otherwise.
  *   POST  a phone joins with the code on the sign, then polls, sets the filter and the featured
- *         event, and leaves.
+ *         event, and leaves. On a touchscreen (TOUCH=1) the sign itself also posts "touch" when a
+ *         learner taps one of its rows, so the tap takes the same path as a pick from a phone and
+ *         every phone sees it.
  *
  * Nothing that identifies a person is kept: a phone is a random id with a last-seen time, gone
  * 12 seconds after it stops asking. The join code is printed on a public sign, so it is a doorway
@@ -93,7 +95,11 @@ const view = (hash: Record<string, string>, now: number): { state: ControlState;
     if (now - Number(seen) < GUEST_TTL_MS) guests++;
     else stale.push(field);
   }
-  const driven = guests > 0 && now - Number(hash.touched ?? 0) < idleMs();
+  // Driven while the last change is recent and either a phone is still connected or that change was a tap on the
+  // sign itself ("local" is the time of the last tap, equal to "touched" while no phone has acted since). So a tap
+  // holds the event for IDLE_SECONDS like a phone pick, and a phone's filter does not outlive the phones.
+  const recent = now - Number(hash.touched ?? 0) < idleMs();
+  const driven = recent && (guests > 0 || (!!hash.local && hash.local === hash.touched));
   const filter = FILTERS.includes(hash.filter as EventFilter) ? (hash.filter as EventFilter) : "all";
   const state: ControlState = {
     driven,
@@ -105,6 +111,7 @@ const view = (hash: Record<string, string>, now: number): { state: ControlState;
     // read on every request, so a restart with another THEME or MOTION reaches a sign that is already showing
     theme: themeSetting(),
     motion: motionSetting(),
+    touch: touchSetting(),
   };
   return { state, stale };
 };
@@ -178,6 +185,22 @@ export const POST = async (req: Request) => {
   try {
     const now = Date.now();
     const stamp = String(now);
+
+    if (action === "touch") {
+      // A tap on the sign's own screen. Only on a touchscreen sign (TOUCH=1); otherwise nothing on the sign can send
+      // it and it is refused. It needs no pass (the sign never joins) but the same code, same-site check, body
+      // limit, change rate limit and event check as a pick from a phone.
+      if (!touchSetting()) return json({ error: "Bad request." }, 403);
+      if ((await store.hit(`rl:set:${caller(req)}:${Math.floor(now / 10_000)}`, 10)) > SET_LIMIT) return json({ error: "Too many requests. Try again in a moment." }, 429);
+      const { focusId } = body;
+      if (typeof focusId !== "string" || focusId.length > 40) return json({ error: "Bad request." }, 400);
+      const nowLocal = torontoIso(now);
+      if (!(await getEvents()).events.some((e) => e.id === focusId && notEnded(e, nowLocal))) return json({ error: "That event is no longer listed." }, 404);
+      // the filter in force stays (the tapped row is one the sign is showing under it); none once nobody is driving
+      const { state: before } = view(await store.read(KEY), now);
+      const { hash } = await store.write(KEY, { filter: before.driven ? before.filter : "all", focusId, touched: stamp, local: stamp });
+      return json(view(hash, now).state);
+    }
 
     if (action === "join") {
       if ((await store.hit(`rl:join:${caller(req)}:${Math.floor(now / 60_000)}`, 60)) > JOIN_LIMIT) return json({ error: "Too many requests. Try again in a minute." }, 429);

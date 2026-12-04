@@ -4,10 +4,10 @@ import { DEFAULT_MOTION, DEFAULT_THEME } from "tmu-prototype-theme";
 import { type JoinFailReason, type PickMethod, track } from "@/lib/analytics";
 import { FILTERS, type ControlRequest, type ControlState } from "@/lib/control";
 import type { EventFilter, EventsData, LibraryEvent } from "@/lib/types";
-import { FILTER_LABEL, applyFilter, eventParts, inProgress, notEnded, seatsText, shortUrl, timeRange, torontoIso } from "@/lib/format";
-import { LiveBadge } from "@/components/LiveBadge";
+import { FILTER_LABEL, applyFilter, inProgress, notEnded, torontoIso } from "@/lib/format";
 import { LoadingMark } from "@/components/LoadingMark";
 import { fetchJson } from "@/lib/net";
+import { EventItem, HEADLINE, Headline, ON_SCREEN_FRAME, OUTLINE, OnScreen, PRESSED, PhoneHeader, PhonePage, UNPRESSED } from "./parts";
 
 type Stage = "start" | "connecting" | "live" | "closed";
 /** a request without the join code, which call() adds */
@@ -17,13 +17,14 @@ type Sent = NoCode<ControlRequest>;
 const POLL_MS = 1500;
 const TIMEOUT_MS = 8000;
 const LIST = 14;
-const BTN = "border-4 border-ink px-4 py-3 text-lg font-bold";
 const UNREACHABLE = "The screen did not answer. Try again in a moment.";
 
 /**
  * The phone side: join with the code on the screen, then browse the same list. Tapping an event
- * features it on the big screen for everyone and shows its sign-up button here. Signing up
- * happens on LibCal, in the phone's own browser, under the person's own TMU login.
+ * features it on the big screen for everyone and shows its sign-up button here. "Sign up" opens
+ * LibCal's registration form for that event directly, in the phone's own browser: the learner
+ * fills it in on their own device and nothing they type passes through this application. The
+ * page is drawn in the sign's theme (see parts.tsx).
  *
  * It talks to /api/control with ordinary requests: one to join, one every second and a half to
  * stay connected and see what is on the screen, and one for each change.
@@ -46,7 +47,7 @@ export const Controller = ({
   const [stage, setStage] = useState<Stage>("start");
   const [label, setLabel] = useState<string | null>(null);
   const [all, setAll] = useState<LibraryEvent[]>([]);
-  const [remote, setRemote] = useState<ControlState>({ driven: false, filter: "all", focusId: null, guests: 0, now: 0, build: "", theme: DEFAULT_THEME, motion: DEFAULT_MOTION });
+  const [remote, setRemote] = useState<ControlState>({ driven: false, filter: "all", focusId: null, guests: 0, now: 0, build: "", theme: DEFAULT_THEME, motion: DEFAULT_MOTION, touch: false });
   const [error, setError] = useState<string | null>(null);
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / 60_000));
   const guestId = useRef<string | null>(null);
@@ -210,17 +211,14 @@ export const Controller = ({
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col bg-surface text-ink">
-      <header className="flex items-center justify-between border-b-4 border-rule bg-header px-5 py-3 text-header-ink acid:bg-image-tile">
-        {/* the official lock-up, in full colour on white (acid-rave gives it a white band on its dark ground) */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/tmu-libraries.png" alt="Toronto Metropolitan University Libraries" className="h-16 w-auto" />
-        {stage === "live" && label && <span className="bg-inverse px-3 py-1 text-base font-bold text-inverse-ink">{label}</span>}
-      </header>
+    <PhonePage>
+      <PhoneHeader label={stage === "live" ? label : null} />
 
       {stage !== "live" && (
         <section className="flex flex-1 flex-col gap-5 px-5 py-8">
-          <h1 className="text-3xl font-bold leading-tight">Browse workshops and events</h1>
+          <h1 className={HEADLINE}>
+            <Headline text="Browse workshops and events" />
+          </h1>
           <p className="text-lg leading-snug">Enter the code shown on the screen. What you pick here shows on the big screen, and you sign up on your own phone.</p>
           <label className="text-lg font-bold">
             Code
@@ -230,24 +228,24 @@ export const Controller = ({
               maxLength={6}
               autoCapitalize="characters"
               autoComplete="off"
-              className="mt-1 block w-full border-4 border-ink bg-surface px-3 py-3.5 text-3xl font-bold tracking-code text-ink"
+              className="mt-1 block w-full rounded-control border-4 border-ink bg-surface px-3 py-3.5 text-3xl font-bold tracking-code text-ink puncher:border-2 puncher:border-rule puncher:bg-panel puncher:shadow-panel acid:border-ink-hot acid:font-display acid:font-normal"
             />
           </label>
           <button
             onClick={join}
             disabled={stage === "connecting" || code.trim().length < 4}
-            className="flex items-center justify-center gap-3 bg-primary px-4 py-4 text-xl leading-normal font-bold text-primary-ink disabled:opacity-60"
+            className="flex items-center justify-center gap-3 rounded-control bg-primary px-4 py-4 text-xl leading-normal font-bold text-primary-ink disabled:opacity-60 acid:font-display acid:font-normal acid:uppercase"
           >
             {stage === "connecting" && <LoadingMark on="primary" className="size-6" />}
             {stage === "connecting" ? "Connecting" : stage === "closed" ? "Rejoin" : "Join"}
           </button>
           {stage === "closed" && <p className="text-base">Join again to keep browsing.</p>}
           {error && (
-            <p role="alert" className="border-4 border-ink bg-accent p-3 text-base text-accent-ink">
+            <p role="alert" className="rounded-control border-4 border-ink bg-accent p-3 text-base text-accent-ink puncher:border-0">
               {error}
             </p>
           )}
-          <p className="mt-auto text-sm">
+          <p data-privacy className="mt-auto text-sm">
             {analytics
               ? "No account is needed here. This page collects anonymous usage statistics to help improve the service."
               : "No account is needed here, and this page keeps no record of who you are."}
@@ -257,95 +255,48 @@ export const Controller = ({
 
       {stage === "live" && (
         <>
-          <h1 ref={statusRef} tabIndex={-1} className="sr-only">
-            You are connected. Browse workshops and events
+          <h1 ref={statusRef} tabIndex={-1} className={`px-5 pt-5 outline-none ${HEADLINE}`}>
+            <Headline lead="You are connected." />
           </h1>
           <nav aria-label="Filter events" className="flex gap-2 px-5 pt-4">
             {FILTERS.map((f) => (
-              <button
-                key={f}
-                onClick={() => void pickFilter(f)}
-                aria-pressed={remote.filter === f}
-                className={`min-h-11 flex-1 border-4 border-ink px-2 py-2 text-base font-bold ${remote.filter === f ? "bg-inverse text-inverse-ink" : "bg-surface"}`}
-              >
+              <button key={f} onClick={() => void pickFilter(f)} aria-pressed={remote.filter === f} className={`flex-1 ${OUTLINE} ${remote.filter === f ? PRESSED : UNPRESSED}`}>
                 {FILTER_LABEL[f]}
               </button>
             ))}
           </nav>
 
           {error && (
-            <p role="alert" className="mx-5 mt-4 border-4 border-ink bg-accent p-3 text-base text-accent-ink">
+            <p role="alert" className="mx-5 mt-4 rounded-control border-4 border-ink bg-accent p-3 text-base text-accent-ink puncher:border-0">
               {error}
             </p>
           )}
 
-          <section aria-live="polite" aria-label="On the screen" className="mx-5 mt-4 border-4 border-ink">
+          <section aria-live="polite" aria-label="On the screen" className={ON_SCREEN_FRAME}>
             {focus ? (
-              <>
-                <p className="bg-accent px-4 py-1 text-sm font-bold text-accent-ink">On the screen now</p>
-                <div className="px-4 py-3">
-                  <h2 className="text-2xl font-bold leading-tight">{focus.title}</h2>
-                  {inProgress(focus, nowLocal) && <LiveBadge className="mt-2 text-sm" />}
-                  <p className="mt-2 text-base leading-snug">
-                    {eventParts(focus.start).weekday}, {eventParts(focus.start).month} {eventParts(focus.start).day}
-                    <br />
-                    {timeRange(focus)}
-                    <br />
-                    {focus.location} · {seatsText(focus)}
-                  </p>
-                  {focus.description && <p className="mt-2 line-clamp-4 text-base leading-snug">{focus.description}</p>}
-                  <a
-                    href={focus.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => track("phone_signup_click", { libcal_event_id: focus.id })}
-                    className="mt-3 block bg-primary px-4 py-4 text-center text-xl leading-normal font-bold text-primary-ink">
-                    {focus.registration ? "Sign up on LibCal" : "See details on LibCal"}
-                  </a>
-                  <p className="mt-2 break-all text-sm">{shortUrl(focus.url)}</p>
-                </div>
-              </>
+              <OnScreen event={focus} live={inProgress(focus, nowLocal)} onSignUp={() => track("phone_signup_click", { libcal_event_id: focus.id })} />
             ) : (
               <p className="px-4 py-3 text-base leading-snug">You are connected. Tap an event to show it on the screen.</p>
             )}
           </section>
 
           <div className="grid grid-cols-2 gap-2 px-5 pt-4">
-            <button onClick={() => step(-1)} className={BTN}>
+            <button onClick={() => step(-1)} className={`${OUTLINE} ${UNPRESSED}`}>
               Previous
             </button>
-            <button onClick={() => step(1)} className={BTN}>
+            <button onClick={() => step(1)} className={`${OUTLINE} ${UNPRESSED}`}>
               Next
             </button>
           </div>
 
-          <ul className="flex-1 px-5 pb-8 pt-4">
+          <ul className="flex flex-1 flex-col px-5 pb-8 pt-4 puncher:gap-2.5 acid:gap-3">
             {events.length === 0 && <li className="py-6 text-base">No events match this filter.</li>}
-            {events.map((e) => {
-              const p = eventParts(e.start);
-              const on = e.id === focus?.id;
-              return (
-                <li key={e.id} className="border-b-2 border-rule-subtle">
-                  <button onClick={() => void pick(e.id, "list")} aria-current={on} className={`flex w-full items-center gap-3 py-3.5 text-left ${on ? "bg-selected" : ""}`}>
-                    <span className="flex size-14 shrink-0 flex-col items-center justify-center bg-date text-xs font-bold leading-none text-date-ink">
-                      <span>{p.weekdayShort}</span>
-                      <span className="text-2xl leading-none">{p.day}</span>
-                      <span>{p.monthShort}</span>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-bold leading-tight">{e.title}</span>
-                      <span className="block text-sm">
-                        {inProgress(e, nowLocal) && <LiveBadge className="mr-2 text-xs" />}
-                        {p.clock} · {e.online ? "Online" : e.location}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+            {events.map((e, i) => (
+              <EventItem key={e.id} event={e} index={i} on={e.id === focus?.id} live={inProgress(e, nowLocal)} onPick={() => void pick(e.id, "list")} />
+            ))}
           </ul>
         </>
       )}
-    </main>
+    </PhonePage>
   );
 };
