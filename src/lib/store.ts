@@ -29,8 +29,20 @@ export interface Store {
   hit(key: string, windowSeconds: number): Promise<number>;
 }
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+/**
+ * A store setting by its plain names, or failing that by a name that ends in one of them after a prefix
+ * (Vercel's Upstash integration can add a custom prefix, such as MY_PROJECT_KV_REST_API_URL). The read-only
+ * token (…_KV_REST_API_READ_ONLY_TOKEN) does not end in a plain name, so it is never picked up.
+ */
+const storeSetting = (...names: string[]) =>
+  names.map((n) => process.env[n]).find(Boolean) ||
+  Object.entries(process.env).find(([k, v]) => v && names.some((n) => k.endsWith(`_${n}`)))?.[1] ||
+  "";
+
+const URL_ = storeSetting("KV_REST_API_URL", "UPSTASH_REDIS_REST_URL");
+/** the store's token; also signs phone passes when CONTROL_SECRET is unset (src/app/api/control/route.ts) */
+export const STORE_TOKEN = storeSetting("KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN");
+const TOKEN = STORE_TOKEN;
 const KEY_TTL = 24 * 60 * 60; // an unused sign's state clears itself after a day
 const MODE_SET = (process.env.CONTROL_STORE ?? "").trim().toLowerCase();
 // any other value is a mistake: say so once in the server log and choose the store as if it were unset

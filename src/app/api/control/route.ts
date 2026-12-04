@@ -3,7 +3,7 @@ import { createHmac, createHash, randomBytes, randomUUID, timingSafeEqual } from
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getEvents } from "@/lib/events";
-import { store } from "@/lib/store";
+import { STORE_TOKEN, store } from "@/lib/store";
 import { notEnded, torontoIso } from "@/lib/format";
 import { motionSetting, numberSetting, themeSetting } from "@/lib/settings";
 import { FILTERS, JOIN_CODE, type ControlState } from "@/lib/control";
@@ -58,7 +58,7 @@ const BUILD = readBuildId();
 // in-memory store that is enough: a restart clears the phones anyway, and they join again.
 const g = globalThis as unknown as { __signSecret?: string };
 const SECRET =
-  process.env.CONTROL_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || (g.__signSecret ??= randomBytes(32).toString("hex"));
+  process.env.CONTROL_SECRET || STORE_TOKEN || (g.__signSecret ??= randomBytes(32).toString("hex"));
 
 const signature = (id: string, issued: string) => createHmac("sha256", SECRET).update(`${KEY}|${id}|${issued}`).digest("base64url").slice(0, 32);
 

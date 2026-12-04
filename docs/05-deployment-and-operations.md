@@ -48,7 +48,7 @@ What this path needs:
 The application is a plain Next.js app with no custom server, so no build settings are expected to be needed. These steps have not been carried out.
 
 1. **Create a repository, or deploy from the folder.** Put the project in a git repository and import it into Vercel, or deploy from the project folder with the `vercel` command-line tool.
-2. **Add a Redis store.** In the Vercel project, open Storage and add Upstash for Redis from the Marketplace. This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` for the project. Confirm that both are present after adding the store.
+2. **Add a Redis store.** Add Upstash (Redis) from the Vercel Marketplace and connect it to the project for Production and Preview. This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` for the project, possibly with a custom prefix (for example `MY_PROJECT_KV_REST_API_URL`); the application finds the prefixed names too. Confirm that both are present after adding the store.
 3. **Add the settings.** In the project's environment variable settings, set `PUBLIC_URL` to the public address people will use, and any other settings from the table below that should differ from their defaults.
 4. **Arrange the fonts.** The fonts folder is excluded from version control, so a deployment made from the repository will not include the licensed files. How they reach the build is undecided.
 5. **Deploy, then test phone control** on the deployed address with a real phone. This will be the first time the Redis path has run.
@@ -229,6 +229,7 @@ Secrets live in the host's environment variable settings, or in `.env.local` on 
 | `KV_REST_API_TOKEN` | None | Access token for the Redis store | **Yes** |
 | `UPSTASH_REDIS_REST_URL` | None | Alternative name for the store address, used if the `KV_` name is absent | No, but keep it with the token |
 | `UPSTASH_REDIS_REST_TOKEN` | None | Alternative name for the store token | **Yes** |
+| `<prefix>_KV_REST_API_URL`, `<prefix>_KV_REST_API_TOKEN` | None | The same two settings with a custom prefix, as the Vercel Marketplace integration can add them. Used only if the unprefixed names are absent. The read-only token is never used | The token: **Yes** |
 | `CONTROL_SECRET` | The store token, or a random key per process when there is no store | Key that signs the pass a phone receives. Optional. Use a long random string | **Yes** |
 | `GA_MEASUREMENT_ID` | None (off) | Optional usage statistics: the id of a Google Analytics 4 web stream, `G-` followed by letters and digits. When set, the phone page, and only the phone page, loads Google's tag and reports the events listed in [04 - Phone Control](04-phone-control.md#usage-statistics). Anything that is not a GA4 id is ignored, with a line in the server log. Read on the server when the phone page is requested, so a restart, not a new build, turns it on or off. Needs a privacy review before use | No. It is visible in the phone page |
 | `GA_STORE_COOKIES` | Off | `1` or `true` lets Google Analytics set its cookies (analytics storage granted). Off: no cookies, cookieless measurements only. Has no effect without `GA_MEASUREMENT_ID`. Read at request time, like it. Needs a privacy review before it is turned on | No |
