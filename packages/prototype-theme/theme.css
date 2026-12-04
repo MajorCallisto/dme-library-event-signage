@@ -1,0 +1,517 @@
+/*
+ * tmu-prototype-theme: the Tailwind 4 entry. Import it after "tailwindcss":
+ *
+ *   @import "tailwindcss";
+ *   @import "<path>/packages/prototype-theme/theme.css";
+ *
+ * Two tiers of tokens. The palette (TMU colours) never changes between themes. Components use only the
+ * role tokens below (bg-surface, text-ink, border-rule and so on), never palette or raw colours; each theme
+ * maps the roles onto the palette under [data-theme="..."] on <html>. The default theme, tmu-libraries,
+ * is the plain :root values, so a page with no data-theme attribute still looks right.
+ *
+ * Plain @theme (not inline), so every utility reads a CSS variable and a theme only has to redefine the
+ * variable. "static" emits every variable even when no utility uses it, so the theme blocks and the contrast
+ * check can always read them.
+ *
+ * Sizes that must scale with a sign (radii, shadow offsets) are stored as plain numbers and multiplied by the
+ * design pixel --dp where they are used: a page sets .screen { --dp: var(--u) }, a normal page leaves it at 1px.
+ * A token such as calc(var(--dp) * 18) on the root would be worked out once, at the root, and not scale.
+ */
+
+@theme static {
+  /* The TMU palette: one source of truth, never themed (the TypeScript copy is src/palette.ts) */
+  --color-tmu-blue: #004c9b;
+  --color-tmu-gold: #ffdc00;
+  --color-navy: #002d72;
+  --color-sky: #5bc2f4;
+  --color-sky-bright: #00a9ef;
+  --color-lemon: #ffee00;
+  --color-cream: #fffdf6;
+  --color-grey: #999999;
+  --color-grey-light: #d9d9d9;
+  --color-grey-dark: #555555;
+  /* the Library poster's blues (theme "library"): the ground and the toned highlight */
+  --color-library-blue: #2440c8;
+  --color-library-blue-deep: #1a28b6;
+  --color-library-blue-light: #4058c4;
+  /* the acid rave design's colours (theme "acid-rave"), outside the TMU palette */
+  --color-acid-black: #0a0a0a;
+  --color-acid-lime: #d4ff00;
+  --color-acid-pink: #ff2e93;
+  --color-acid-cyan: #00f0ff;
+  --color-acid-violet: #7b2bff;
+
+  /* QR codes are machine-read: black on white in every theme, never themed */
+  --color-qr-dark: #000000;
+  --color-qr-light: #ffffff;
+
+  /*
+   * Role tokens, with the tmu-libraries values. "-ink" is the text colour that goes on the role before it.
+   * Type is black or white in every theme (the TMU type rule); the one exception is the puncher theme's blue
+   * address link, which follows the DME Puncher Card (see the theme notes in the project docs).
+   */
+  --color-surface: var(--color-white); /* the page ground */
+  --color-ink: var(--color-black); /* text on the ground */
+  --color-ink-muted: var(--color-black); /* secondary text: meta lines, presenter, the date above the clock */
+  --color-rule: var(--color-black); /* strong rules */
+  --color-rule-subtle: var(--color-grey-light); /* hairlines between list rows */
+  --color-header: transparent; /* a band behind the header (white in "library", where the ground is blue) */
+  --color-header-ink: var(--color-black);
+  --color-primary: var(--color-tmu-blue); /* buttons on the phone page */
+  --color-primary-ink: var(--color-white);
+  --color-accent: var(--color-tmu-gold); /* notices and "On the screen now" on the phone page */
+  --color-accent-ink: var(--color-black);
+  --color-inverse: var(--color-black); /* "Sign up" under the QR code, the guest label, a pressed filter */
+  --color-inverse-ink: var(--color-white);
+  --color-panel: transparent; /* the featured card, the rows and the filter label sit on this */
+  --color-card-rule: var(--color-black); /* the featured card's frame and inner rules */
+  --color-featured-edge: var(--color-tmu-blue); /* the featured card's thick left edge */
+  --color-highlight: color-mix(in oklab, var(--color-sky) 35%, transparent); /* the band behind the selected row */
+  --color-highlight-edge: var(--color-tmu-blue); /* the band's left edge */
+  --color-selected: color-mix(in oklab, var(--color-sky) 30%, transparent); /* the selected row on the phone */
+  --color-connector: var(--color-tmu-blue); /* the line from the featured card to its row */
+  --color-sheen: color-mix(in oklab, var(--color-white) 70%, transparent); /* the light sweep across the band */
+  --color-date: var(--color-tmu-gold); /* the featured event's date block (and the selected row's) */
+  --color-date-ink: var(--color-black);
+  --color-date-muted: var(--color-tmu-gold); /* the other rows' date blocks */
+  --color-date-muted-ink: var(--color-black);
+  --color-date-muted-rule: transparent; /* an inner outline for a pale date block */
+  --color-url: var(--color-tmu-gold); /* the strip with the event's address */
+  --color-url-ink: var(--color-black);
+  --color-progress: var(--color-black); /* the carousel countdown bar */
+  --color-progress-track: transparent;
+  --color-qr-frame: var(--color-black); /* the outline round a QR code */
+  --color-tag: var(--color-tmu-blue); /* the "Featured" tag */
+  --color-tag-ink: var(--color-white);
+  --color-live: var(--color-tmu-gold); /* the "Happening now" badge */
+  --color-live-ink: var(--color-black);
+  --color-live-dot: var(--color-tmu-blue);
+  --color-code: var(--color-tmu-gold); /* the join code */
+  --color-code-ink: var(--color-black);
+  --color-footer: var(--color-tmu-blue);
+  --color-footer-ink: var(--color-white);
+  --color-footer-muted: color-mix(in oklab, var(--color-white) 85%, transparent); /* the credit line */
+  --color-footer-link: var(--color-white); /* the phone address in the footer */
+  --color-mark-ring: var(--color-tmu-gold); /* the DME wayfinding mark: version 1 on dark grounds */
+  --color-mark-disc: var(--color-tmu-blue);
+  --color-shadow: transparent; /* panel shadows: none in tmu-libraries */
+  --color-shadow-near: transparent;
+  --color-separator: currentcolor; /* the "·" between the parts of a row's meta line (decorative) */
+  --color-image-tile: transparent; /* a tile behind the event's own image on the featured card */
+  --color-ink-hot: var(--color-ink); /* text picked out in the theme's signal colour: the clock, the title */
+  /* the coloured rows of a theme that colours each row (acid-rave): the featured row, then the others in turn */
+  --color-tone-0: transparent;
+  --color-tone-0-ink: var(--color-ink);
+  --color-tone-1: transparent;
+  --color-tone-1-ink: var(--color-ink);
+  --color-tone-2: transparent;
+  --color-tone-2-ink: var(--color-ink);
+  --color-tone-3: transparent;
+  --color-tone-3-ink: var(--color-ink);
+  /* The colour of the background behind any text that gives the least contrast with the ink: the brightest
+     point for light text, the darkest for dark text. Decorative backgrounds are built from it, and the contrast
+     check tests the text roles against it. */
+  --color-backdrop-worst: var(--color-white);
+  /* the same for the footer only, where a theme's background may be calmer than behind the list */
+  --color-backdrop-footer: var(--color-backdrop-worst);
+
+  /* Replica Std is TMU's typeface (licensed; it loads only when its files are present, see fonts.mjs). Arial is
+     the brand's named fallback. Display is for figures: the clock and the day numbers. Soft is the light italic
+     of a two-part headline. */
+  --font-body: "Replica Std", Arial, Helvetica, sans-serif;
+  --font-display: "Replica Std", Arial, Helvetica, sans-serif;
+  --font-soft: "Replica Std", Arial, Helvetica, sans-serif;
+  /* acid-rave only, so far: a heavy grotesque for titles, a stencil-like face for row figures and a shaded one
+     for the giant date. Elsewhere they follow the body and display faces. */
+  --font-heading: var(--font-body);
+  --font-numeral: var(--font-display);
+  --font-shade: var(--font-display);
+
+  /* the house easing (the DME Puncher Card's) */
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Numbers that are not Tailwind namespaces: radii in design pixels, the connector thickness. */
+:root {
+  --radius-panel-n: 0; /* the featured card and the footer panel */
+  --radius-row-n: 0; /* list rows and the band */
+  --radius-tile-n: 0; /* date blocks in rows */
+  --radius-qr-n: 0; /* QR code frames */
+  --radius-control-n: 0; /* tags, the filter label, the join code, the Sign up label */
+  --connector-n: 12; /* line thickness */
+  --connector-radius-n: 0; /* the connector's elbows */
+  --connector-offset-n: 30; /* how far left of the card the line's vertical run is (portrait) */
+  --connector-at-date-n: 0; /* 1: the line leaves the featured date block's middle rather than the card's */
+  --title-fit-n: 0; /* 1: the featured title steps down in size until it fits its box (see Featured) */
+}
+
+/* ---------------------------------------------------------------- dme-puncher: the DME Puncher Card look */
+[data-theme="dme-puncher"] {
+  --color-surface: var(--color-cream);
+  --color-ink: var(--color-black);
+  --color-ink-muted: var(--color-grey-dark);
+  --color-rule: rgb(0 76 155 / 0.22);
+  --color-rule-subtle: rgb(0 76 155 / 0.1);
+  --color-header: transparent;
+  --color-header-ink: var(--color-black);
+  --color-primary: var(--color-tmu-blue);
+  --color-primary-ink: var(--color-white);
+  --color-accent: var(--color-tmu-gold);
+  --color-accent-ink: var(--color-black);
+  --color-inverse: var(--color-black);
+  --color-inverse-ink: var(--color-white);
+  --color-panel: rgb(255 255 255 / 0.78);
+  --color-card-rule: transparent;
+  --color-featured-edge: transparent;
+  /* gold at 30% over white, opaque: the selected row shows it through its own clear background */
+  --color-highlight: color-mix(in srgb, var(--color-tmu-gold) 30%, var(--color-white));
+  --color-highlight-edge: transparent;
+  --color-selected: rgb(255 220 0 / 0.3);
+  --color-connector: rgb(0 76 155 / 0.45);
+  --color-sheen: rgb(255 255 255 / 0.7);
+  --color-date: var(--color-tmu-gold);
+  --color-date-ink: var(--color-black);
+  --color-date-muted: rgb(91 194 244 / 0.28);
+  --color-date-muted-ink: var(--color-black);
+  --color-date-muted-rule: transparent;
+  --color-url: rgb(91 194 244 / 0.28);
+  --color-url-ink: var(--color-black);
+  --color-progress: var(--color-black);
+  --color-progress-track: transparent;
+  --color-qr-frame: var(--color-black);
+  --color-tag: rgb(91 194 244 / 0.28);
+  --color-tag-ink: var(--color-black);
+  --color-live: var(--color-tmu-gold);
+  --color-live-ink: var(--color-black);
+  --color-live-dot: var(--color-tmu-blue);
+  --color-code: rgb(91 194 244 / 0.28);
+  --color-code-ink: var(--color-black);
+  --color-footer: transparent;
+  --color-footer-ink: var(--color-black);
+  --color-footer-muted: var(--color-grey-dark);
+  --color-footer-link: var(--color-tmu-blue);
+  /* version 9 of the mark, for light grounds: blue ring, gold disc */
+  --color-mark-ring: var(--color-tmu-blue);
+  --color-mark-disc: var(--color-tmu-gold);
+  --color-shadow: rgb(0 76 155 / 0.09);
+  --color-shadow-near: rgb(0 76 155 / 0.06);
+  /* the darkest point of the background: the sky wash at its strongest over the cream ground */
+  --color-backdrop-worst: color-mix(in srgb, var(--color-sky) 26%, var(--color-cream));
+
+  /* Polaris Condensed (licensed, Heavy only) for figures; Replica Std, then Inter (open licence), for text */
+  --font-body: "Replica Std", "Inter", Arial, Helvetica, sans-serif;
+  --font-display: "Polaris Condensed", "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-soft: "Replica Std", "Inter", Arial, Helvetica, sans-serif;
+
+  --radius-panel-n: 40;
+  --radius-row-n: 28;
+  --radius-tile-n: 22;
+  --radius-qr-n: 28;
+  --radius-control-n: 999;
+  --connector-n: 5;
+  --connector-radius-n: 26;
+  --connector-offset-n: 32;
+  --connector-at-date-n: 1;
+  --title-fit-n: 1;
+  --color-separator: rgb(0 76 155 / 0.45);
+}
+
+/* ---------------------------------------------------------------- library: the TMU Libraries poster look */
+[data-theme="library"] {
+  --color-surface: var(--color-library-blue);
+  --color-ink: var(--color-white);
+  --color-ink-muted: color-mix(in srgb, var(--color-white) 85%, transparent);
+  --color-rule: var(--color-black);
+  --color-rule-subtle: rgb(255 255 255 / 0.22);
+  --color-header: var(--color-white);
+  --color-header-ink: var(--color-black);
+  --color-primary: var(--color-white);
+  --color-primary-ink: var(--color-tmu-blue);
+  --color-accent: var(--color-tmu-gold);
+  --color-accent-ink: var(--color-black);
+  --color-inverse: var(--color-black);
+  --color-inverse-ink: var(--color-white);
+  --color-panel: transparent;
+  --color-card-rule: rgb(255 255 255 / 0.55);
+  --color-featured-edge: transparent;
+  --color-highlight: transparent;
+  --color-highlight-edge: transparent;
+  --color-selected: rgb(255 255 255 / 0.16);
+  --color-connector: rgb(255 255 255 / 0.7);
+  --color-sheen: transparent;
+  --color-date: var(--color-tmu-gold);
+  --color-date-ink: var(--color-black);
+  --color-date-muted: rgb(255 255 255 / 0.16);
+  --color-date-muted-ink: var(--color-white);
+  --color-date-muted-rule: rgb(255 255 255 / 0.35);
+  --color-url: transparent;
+  --color-url-ink: var(--color-white);
+  --color-progress: var(--color-white);
+  --color-progress-track: rgb(255 255 255 / 0.28);
+  --color-qr-frame: var(--color-black);
+  --color-tag: var(--color-white);
+  --color-tag-ink: var(--color-tmu-blue);
+  --color-live: var(--color-tmu-gold);
+  --color-live-ink: var(--color-black);
+  --color-live-dot: var(--color-tmu-blue);
+  --color-code: transparent;
+  --color-code-ink: var(--color-white);
+  --color-footer: transparent;
+  --color-footer-ink: var(--color-white);
+  --color-footer-muted: color-mix(in srgb, var(--color-white) 85%, transparent);
+  --color-footer-link: var(--color-white);
+  --color-mark-ring: var(--color-tmu-gold);
+  --color-mark-disc: var(--color-tmu-blue);
+  --color-shadow: transparent;
+  --color-shadow-near: transparent;
+  /* The brightest background behind any body text, sampled from the rendered sign (every text element's own
+     line boxes, portrait and landscape, with the 5% brightest grain-averaged pixels counted as the worst case) and
+     rounded up. The poster's pale highlights sit where no text is: off the right edge behind the empty end of the
+     headline, behind the QR code and the event image, and lower right where only large titles reach (at least
+     3.9:1 there). */
+  --color-backdrop-worst: rgb(48 80 210);
+
+  --font-body: "Replica Std", "Inter", Arial, Helvetica, sans-serif;
+  --font-display: "Polaris Condensed", "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-soft: "Inter", Arial, Helvetica, sans-serif;
+
+  --connector-n: 5;
+  --connector-radius-n: 24;
+  --connector-offset-n: 46;
+  --connector-at-date-n: 1;
+  --title-fit-n: 1;
+  --color-separator: rgb(255 255 255 / 0.75);
+  --color-image-tile: var(--color-white);
+}
+
+/* ------------------------------------------------------------ acid-rave: the experimental acid rave look */
+/* Near-black ground, colour blobs, lime, pink, cyan and violet, as in the acid rave design, which the sign follows
+   exactly. On the sign, text sits straight on the background as in the design (no panels); the panel colour below
+   is for the phone page. The QR frames, the Sign up label and the join code's text are pure black, as designed. */
+[data-theme="acid-rave"] {
+  --color-surface: var(--color-acid-black);
+  --color-ink: var(--color-white);
+  --color-ink-muted: var(--color-white);
+  --color-ink-hot: var(--color-acid-lime);
+  --color-rule: transparent;
+  --color-rule-subtle: transparent;
+  --color-header: transparent;
+  --color-header-ink: var(--color-white);
+  --color-primary: var(--color-acid-lime);
+  --color-primary-ink: var(--color-acid-black);
+  --color-accent: var(--color-acid-lime);
+  --color-accent-ink: var(--color-acid-black);
+  --color-inverse: var(--color-black);
+  --color-inverse-ink: var(--color-acid-lime);
+  --color-panel: var(--color-acid-black);
+  --color-card-rule: transparent;
+  --color-featured-edge: transparent;
+  --color-highlight: transparent;
+  --color-highlight-edge: transparent;
+  --color-selected: rgb(212 255 0 / 0.22);
+  --color-connector: var(--color-acid-lime);
+  --color-sheen: transparent;
+  --color-date: var(--color-acid-lime);
+  --color-date-ink: var(--color-acid-black);
+  --color-date-muted: var(--color-acid-pink);
+  --color-date-muted-ink: var(--color-acid-black);
+  --color-date-muted-rule: transparent;
+  --color-url: transparent;
+  --color-url-ink: var(--color-acid-cyan);
+  --color-progress: var(--color-acid-lime);
+  --color-progress-track: rgb(255 255 255 / 0.15);
+  --color-qr-frame: var(--color-black);
+  --color-tag: var(--color-acid-lime);
+  --color-tag-ink: var(--color-acid-black);
+  --color-live: var(--color-acid-black);
+  --color-live-ink: var(--color-acid-lime);
+  --color-live-dot: var(--color-acid-pink);
+  --color-code: var(--color-acid-lime);
+  --color-code-ink: var(--color-black);
+  --color-footer: transparent;
+  --color-footer-ink: var(--color-white);
+  --color-footer-muted: var(--color-white);
+  --color-footer-link: var(--color-acid-cyan);
+  --color-mark-ring: var(--color-acid-lime);
+  --color-mark-disc: var(--color-acid-pink);
+  --color-shadow: transparent;
+  --color-shadow-near: transparent;
+  --color-separator: currentcolor;
+  --color-image-tile: var(--color-white);
+  --color-tone-0: var(--color-acid-lime);
+  --color-tone-0-ink: var(--color-acid-black);
+  --color-tone-1: var(--color-acid-pink);
+  --color-tone-1-ink: var(--color-acid-black);
+  --color-tone-2: var(--color-acid-cyan);
+  --color-tone-2-ink: var(--color-acid-black);
+  --color-tone-3: var(--color-acid-violet);
+  --color-tone-3-ink: var(--color-white);
+  /* The brightest the background can get behind text on the sign, none of which is on a panel: the pink blob at
+     its peak over the violet one, over the ground, as AcidBackdrop draws them. The giant pink day is not part of
+     it: the featured lines it reaches under were checked against the rendered pixels (see AcidSign). */
+  --color-backdrop-worst: rgb(170 40 160);
+  /* the footer only meets the cyan blob, at 28% over the ground at its peak, and the violet one's faded edge */
+  --color-backdrop-footer: rgb(40 80 110);
+
+  --font-body: "Space Mono", "Courier New", monospace;
+  --font-display: "Rubik Mono One", "Arial Black", Arial, sans-serif;
+  --font-soft: "Space Mono", "Courier New", monospace;
+  --font-heading: "Bricolage Grotesque", "Arial Black", Arial, sans-serif;
+  --font-numeral: "Bungee", "Arial Black", Arial, sans-serif;
+  --font-shade: "Bungee Shade", "Arial Black", Arial, sans-serif;
+
+  --connector-n: 8;
+  --connector-radius-n: 0;
+  --connector-offset-n: -34;
+  --connector-at-date-n: 1;
+  --title-fit-n: 1;
+}
+
+/* ------------------------------------------------------------------------------------------- variants */
+
+/* One per theme, for small structural differences that a token cannot express (a panel in place of a band,
+   a stacked date block, a two-part headline). :where() adds no specificity, so a variant wins over the plain
+   utility only by coming later, as Tailwind orders them. */
+@custom-variant tmu (&:where([data-theme="tmu-libraries"] *, :root:not([data-theme]) *));
+@custom-variant puncher (&:where([data-theme="dme-puncher"] *));
+@custom-variant library (&:where([data-theme="library"] *));
+/* the two editorial themes share sentence case, a stacked date block and a bracket-shaped connector. Declared
+   before acid, puncher and library would be better, but it stays here so the existing class lists keep their
+   meaning: a class with editorial: overrides the same property set with puncher: or library:. */
+@custom-variant editorial (&:where([data-theme="dme-puncher"] *, [data-theme="library"] *));
+/* acid-rave: its own featured area and rows (components in src/components/acid), plus small changes here */
+@custom-variant acid (&:where([data-theme="acid-rave"] *));
+
+/*
+ * Motion. <html data-motion> is full (default), reduced or off (the MOTION setting).
+ *   motion-calm:  reduced or off, or the operating system's reduced-motion setting. Use it in place of
+ *                 motion-reduce: on anything that moves.
+ *   motion-off:   off only. Everything stops; the rule below also stops any animation or transition that
+ *                 a component forgot to mark.
+ */
+@custom-variant motion-calm {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-motion="reduced"] *, [data-motion="off"] *) {
+    @slot;
+  }
+}
+@custom-variant motion-off (&:where([data-motion="off"] *));
+
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* ------------------------------------------------------------------------------------------ utilities */
+
+/* radii in design pixels, from the theme's numbers */
+@utility rounded-panel {
+  border-radius: calc(var(--dp, 1px) * var(--radius-panel-n));
+}
+@utility rounded-row {
+  border-radius: calc(var(--dp, 1px) * var(--radius-row-n));
+}
+@utility rounded-tile {
+  border-radius: calc(var(--dp, 1px) * var(--radius-tile-n));
+}
+@utility rounded-qr {
+  border-radius: calc(var(--dp, 1px) * var(--radius-qr-n));
+}
+@utility rounded-control {
+  border-radius: calc(var(--dp, 1px) * var(--radius-control-n));
+}
+/* the soft, blue-tinted panel shadow; transparent (so nothing is drawn) in themes without one */
+@utility shadow-panel {
+  box-shadow:
+    0 calc(var(--dp, 1px) * 22) calc(var(--dp, 1px) * 60) var(--color-shadow),
+    0 calc(var(--dp, 1px) * 4) calc(var(--dp, 1px) * 12) var(--color-shadow-near);
+}
+
+/*
+ * Static decorative backgrounds, behind everything on a full-screen page: put one empty element with this
+ * class first inside a positioned container that makes a stacking context. Nothing in tmu-libraries. The
+ * animated versions are for a later phase. Every colour here is at least as far from the text colours as
+ * --color-backdrop-worst, which the contrast check tests.
+ */
+.theme-backdrop {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* cream ground, a sky pool top right, a lemon pool bottom left, and faint rings, as in the Puncher Card */
+[data-theme="dme-puncher"] .theme-backdrop {
+  display: block;
+  background:
+    repeating-radial-gradient(
+      circle at 86% 22%,
+      transparent 0 calc(var(--dp, 1px) * 44.5),
+      rgb(0 76 155 / 0.05) calc(var(--dp, 1px) * 44.5) calc(var(--dp, 1px) * 46)
+    ),
+    radial-gradient(60% 34% at 100% 12%, var(--color-backdrop-worst), transparent 70%),
+    radial-gradient(70% 30% at 0% 86%, rgb(255 238 0 / 0.24), transparent 70%),
+    var(--color-surface);
+}
+/* The poster's blue gradient, as in its design: a pale highlight off the right edge behind the headline's empty
+   end, a second soft one lower right, a deep pool bottom left, a soft diagonal swathe (::before) and a grain
+   (::after). The highlights are placed where no text sits; the text over the rest was checked against the
+   rendered pixels (see --color-backdrop-worst above). */
+[data-theme="library"] .theme-backdrop {
+  display: block;
+  background:
+    radial-gradient(55% 40% at 108% 18%, rgb(196 214 236 / 0.95), rgb(170 190 225 / 0.55) 45%, transparent 75%),
+    radial-gradient(40% 30% at 92% 62%, rgb(160 182 222 / 0.55), transparent 70%),
+    radial-gradient(70% 45% at -10% 100%, #1420b8, transparent 70%),
+    linear-gradient(160deg, #2f4fcf 0%, var(--color-library-blue) 40%, #1d2fc0 75%, var(--color-library-blue-deep) 100%);
+}
+/* the swathe: a soft ellipse tilted up to the right, its edges faded by the gradient rather than a blur filter */
+[data-theme="library"] .theme-backdrop::before {
+  content: "";
+  position: absolute;
+  left: 31.5%;
+  top: 35.4%;
+  width: 116.7%;
+  height: 21.9%;
+  background: radial-gradient(closest-side, rgb(186 204 236 / 0.42), rgb(186 204 236 / 0.22) 50%, transparent);
+  transform: rotate(-38deg);
+}
+/* Landscape puts the list where the portrait highlights are, so the pale highlight moves up behind the empty end
+   of the headline row and fades before the list, and the second highlight and the swathe are left out. */
+/* (the side-by-side arrangement starts at an aspect ratio of 1.15; see the aspect bands in the app's globals.css) */
+@media (min-aspect-ratio: 23/20) {
+  [data-theme="library"] .theme-backdrop {
+    background:
+      radial-gradient(42% 30% at 106% 6%, rgb(196 214 236 / 0.95), rgb(170 190 225 / 0.55) 45%, transparent 75%),
+      radial-gradient(70% 45% at -10% 100%, #1420b8, transparent 70%),
+      linear-gradient(160deg, #2f4fcf 0%, var(--color-library-blue) 40%, #1d2fc0 75%, var(--color-library-blue-deep) 100%);
+  }
+  [data-theme="library"] .theme-backdrop::before {
+    display: none;
+  }
+}
+/* acid-rave: the ground and its blobs standing still; AcidBackdrop (loaded only for this theme) draws them moving
+   over this once the page has started, on a solid ground of its own */
+[data-theme="acid-rave"] .theme-backdrop {
+  display: block;
+  background:
+    radial-gradient(38% 21% at 5% 55%, color-mix(in srgb, var(--color-tone-3) 75%, transparent), transparent),
+    radial-gradient(42% 24% at 103% 46%, color-mix(in srgb, var(--color-tone-1) 55%, transparent), transparent),
+    radial-gradient(40% 18% at 61% 92%, color-mix(in srgb, var(--color-tone-2) 28%, transparent), transparent),
+    var(--color-surface);
+}
+/* Grain: a small tile of fractal noise, blended so that its average leaves the colour beneath unchanged.
+   Kept faint: it adds texture, not contrast risk. */
+[data-theme="library"] .theme-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

@@ -1,0 +1,1016 @@
+{
+ "results": [
+  {
+   "id": 4085134,
+   "title": "AI Fluency 2",
+   "startdt": "2026-12-03 12:00:00",
+   "enddt": "2026-12-03 13:30:00",
+   "url": "https://calendar.library.torontomu.ca/event/4085134",
+   "location": "",
+   "campus": "Library ",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 39,
+   "shortdesc": "This workshop is one of two that focus on developing Generative AI fluency. This is part two in the two part series.\n\nAI Fluency 2 introduces the idea of determining the usefulness and accuracy of...",
+   "presenter": "Sonya Panangaden & Magdalen Sinson",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    }
+   ]
+  },
+  {
+   "id": 4085209,
+   "title": "Design Drawing Crash Course, Part 3: Digital Basics",
+   "startdt": "2026-12-04 15:00:00",
+   "enddt": "2026-12-04 17:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4085209",
+   "location": "LIB 387 - Library Collaboratory",
+   "campus": "Collaboratory",
+   "online_event": false,
+   "registration_enabled": true,
+   "seats": 25,
+   "seatsleft": 19,
+   "shortdesc": "Design drawing is a way for designers to communicate ideas to fellow designers, manufacturers and marketers. A good design drawing does more than show what something will look like. It starts a...",
+   "presenter": "Jaimeson Pleasants",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35647,
+     "name": "Create New Knowledge",
+     "color": "#0AF5D2"
+    },
+    {
+     "cat_id": 35731,
+     "name": "Innovate",
+     "color": "#01040A"
+    },
+    {
+     "cat_id": 35646,
+     "name": "Software Tools",
+     "color": "#BD6F63"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    }
+   ]
+  },
+  {
+   "id": 4085774,
+   "title": "Text Mining and Topic Modelling with Orange 3",
+   "startdt": "2026-12-15 17:00:00",
+   "enddt": "2026-12-15 19:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4085774",
+   "location": "",
+   "campus": "Collaboratory",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 45,
+   "shortdesc": "Join this hands-on walkthrough workshop to learn how text mining and topic modelling and Latent Dirichlet Allocation (LDA) can streamline components of your research process with the help of the...",
+   "presenter": "Zahra Entezami",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35648,
+     "name": "Gather & Analyze Your Research",
+     "color": "#440AF5"
+    },
+    {
+     "cat_id": 35649,
+     "name": "Manage your Research",
+     "color": "#0AF568"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    }
+   ]
+  },
+  {
+   "id": 4056796,
+   "title": "Intro to Research Data Management",
+   "startdt": "2027-01-21 12:00:00",
+   "enddt": "2027-01-21 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4056796",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 45,
+   "shortdesc": "New to research data management? Start here! This session will cover the basics of research data management (RDM) and will introduce you to a data management plan (DMP), which is a document that...",
+   "presenter": "Nora Mulvaney",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35649,
+     "name": "Manage your Research",
+     "color": "#0AF568"
+    },
+    {
+     "cat_id": 35650,
+     "name": "Plan & Design Your Research",
+     "color": "#F50C1C"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    }
+   ]
+  },
+  {
+   "id": 4098678,
+   "title": "TMU Libraries Orientation",
+   "startdt": "2027-01-25 13:00:00",
+   "enddt": "2027-01-25 14:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4098678",
+   "location": "LIB 272A",
+   "campus": "Library ",
+   "online_event": false,
+   "registration_enabled": false,
+   "seats": null,
+   "seatsleft": null,
+   "shortdesc": " Badge Available for this Workshop\n\nGet a head start on preparing for your academic research, or get inspired by the Libraries' 360º cameras, 3D printers, knitting machines, and other tech.\n\nLearn...",
+   "presenter": "Sonya Panangaden",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    }
+   ]
+  },
+  {
+   "id": 4053536,
+   "title": "Benefits, Credits, and Tax Implications for Persons with Disabilities",
+   "startdt": "2027-01-27 12:00:00",
+   "enddt": "2027-01-27 13:30:00",
+   "url": "https://calendar.library.torontomu.ca/event/4053536",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 65,
+   "seatsleft": 65,
+   "shortdesc": "This session is presented in collaboration with the Canada Revenue Agency and Service Canada, and will be delivered by CRA and Service Canada members with expertise in taxes.\n\nThis session will...",
+   "presenter": "Chris Kim & Magdalen Sinson",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35647,
+     "name": "Create New Knowledge",
+     "color": "#0AF5D2"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045527,
+   "title": "Copyright and Scholarly Publications",
+   "startdt": "2027-01-28 12:00:00",
+   "enddt": "2027-01-28 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045527",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 30,
+   "seatsleft": 26,
+   "shortdesc": "This workshop will deal with copyright issues that are commonly encountered when publishing your work in scholarly formats such as journals, conferences, posters etc. It will also cover some aspects...",
+   "presenter": "",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35647,
+     "name": "Create New Knowledge",
+     "color": "#0AF5D2"
+    },
+    {
+     "cat_id": 35650,
+     "name": "Plan & Design Your Research",
+     "color": "#F50C1C"
+    },
+    {
+     "cat_id": 35651,
+     "name": "Publish & Share Your Research",
+     "color": "#F0FA37"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045303,
+   "title": "Measuring What Matters: Understanding Research Impact",
+   "startdt": "2027-02-02 13:00:00",
+   "enddt": "2027-02-02 14:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045303",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 70,
+   "seatsleft": 69,
+   "shortdesc": "A DORA-aligned approach to research metrics.\n\nResearch metrics and your impact are major factors in promotion, funding, and employment: but what exactly does Research Impact mean? Is it the same for...",
+   "presenter": "Toby Malone",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35637,
+     "name": "Knowledge Mobilization ",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35732,
+     "name": "Understand Your Impact",
+     "color": "#E812D6"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 560,
+     "name": "Law",
+     "color": "#DBED17"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4094116,
+   "title": "The Strategic Reader: Skimming, Mining, and Mapping Health Literature",
+   "startdt": "2027-02-03 12:00:00",
+   "enddt": "2027-02-03 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4094116",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 40,
+   "seatsleft": 36,
+   "shortdesc": "\n\nAre you having a hard time working through research results, and identifying what’s relevant to track for your research question?  This workshop introduces practical approaches for navigating...",
+   "presenter": "Victoria James & Jane Schmidt",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35648,
+     "name": "Gather & Analyze Your Research",
+     "color": "#440AF5"
+    },
+    {
+     "cat_id": 35649,
+     "name": "Manage your Research",
+     "color": "#0AF568"
+    },
+    {
+     "cat_id": 35650,
+     "name": "Plan & Design Your Research",
+     "color": "#F50C1C"
+    },
+    {
+     "cat_id": 35651,
+     "name": "Publish & Share Your Research",
+     "color": "#F0FA37"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045308,
+   "title": "From Invisible to Indispensable: Managing Your Scholarly Identity",
+   "startdt": "2027-02-09 13:00:00",
+   "enddt": "2027-02-09 14:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045308",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 30,
+   "seatsleft": 28,
+   "shortdesc": "Looking to strengthen your online research profile for job applications or grant proposals? Developing a strong research profile is essential in modern scholarship, making your work and achievements...",
+   "presenter": "Toby Malone",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35637,
+     "name": "Knowledge Mobilization ",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35732,
+     "name": "Understand Your Impact",
+     "color": "#E812D6"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045362,
+   "title": "Open Access Publishing and Transformative Agreements",
+   "startdt": "2027-02-10 10:00:00",
+   "enddt": "2027-02-10 11:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045362",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 50,
+   "shortdesc": "Discover more about open access publishing options, including a new model that allows you to make your journal articles freely available through existing library-led transformative agreements. These...",
+   "presenter": "Brian Cameron",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35637,
+     "name": "Knowledge Mobilization ",
+     "color": "#B3C8EF"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    }
+   ]
+  },
+  {
+   "id": 4076981,
+   "title": "Get to know the Census of Canada",
+   "startdt": "2027-02-10 14:00:00",
+   "enddt": "2027-02-10 15:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4076981",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 46,
+   "shortdesc": "With the initial release of 2026 Census of Canada data in early 2027, researchers may be interested in getting to know more about the Census. Join Kevin Manuel, Data Librarian at TMU, who is an expert...",
+   "presenter": "Kevin Manuel",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4056797,
+   "title": "Intro to Research Data Management",
+   "startdt": "2027-02-11 12:00:00",
+   "enddt": "2027-02-11 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4056797",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 49,
+   "shortdesc": "New to research data management? Start here! This session will cover the basics of research data management (RDM) and will introduce you to a data management plan (DMP), which is a document that...",
+   "presenter": "Nora Mulvaney",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35649,
+     "name": "Manage your Research",
+     "color": "#0AF568"
+    },
+    {
+     "cat_id": 35650,
+     "name": "Plan & Design Your Research",
+     "color": "#F50C1C"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    }
+   ]
+  },
+  {
+   "id": 4045304,
+   "title": "Measuring What Matters: Understanding Research Impact",
+   "startdt": "2027-02-23 13:00:00",
+   "enddt": "2027-02-23 14:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045304",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 70,
+   "seatsleft": 70,
+   "shortdesc": "A DORA-aligned approach to research metrics.\n\nResearch metrics and your impact are major factors in promotion, funding, and employment: but what exactly does Research Impact mean? Is it the same for...",
+   "presenter": "Toby Malone",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35637,
+     "name": "Knowledge Mobilization ",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35732,
+     "name": "Understand Your Impact",
+     "color": "#E812D6"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 560,
+     "name": "Law",
+     "color": "#DBED17"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4101307,
+   "title": "Open Educational Resources in Health and Medicine",
+   "startdt": "2027-02-24 12:00:00",
+   "enddt": "2027-02-24 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4101307",
+   "location": "",
+   "campus": "Medical Library",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 75,
+   "seatsleft": 74,
+   "shortdesc": "Join us for a one-hour introductory session where we will answer your core questions about Open Educational Resources (OERs), including:\n\n\n\t\n\tWhat are Open Educational Resources? \n\t\n\t\n\tWhat are...",
+   "presenter": "Cheryl Fraser & MacKenzie Gott",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35651,
+     "name": "Publish & Share Your Research",
+     "color": "#F0FA37"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045333,
+   "title": "From Invisible to Indispensable: Managing Your Scholarly Identity",
+   "startdt": "2027-03-02 13:00:00",
+   "enddt": "2027-03-02 14:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045333",
+   "location": "",
+   "campus": "Online",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 30,
+   "seatsleft": 28,
+   "shortdesc": "Looking to strengthen your online research profile for job applications or grant proposals? Developing a strong research profile is essential in modern scholarship, making your work and achievements...",
+   "presenter": "Toby Malone",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35637,
+     "name": "Knowledge Mobilization ",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35732,
+     "name": "Understand Your Impact",
+     "color": "#E812D6"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 560,
+     "name": "Law",
+     "color": "#DBED17"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4100797,
+   "title": "From Prompt to Publication: AI in Health Research",
+   "startdt": "2027-03-03 12:00:00",
+   "enddt": "2027-03-03 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4100797",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 40,
+   "seatsleft": 40,
+   "shortdesc": "\n\nHow can health researchers integrate AI tools into their research workflows while upholding research ethics and integrity? This session explores both the potential and the pitfalls of AI use in...",
+   "presenter": "Tom Blennerhassett",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 35648,
+     "name": "Gather & Analyze Your Research",
+     "color": "#440AF5"
+    },
+    {
+     "cat_id": 35649,
+     "name": "Manage your Research",
+     "color": "#0AF568"
+    },
+    {
+     "cat_id": 35650,
+     "name": "Plan & Design Your Research",
+     "color": "#F50C1C"
+    },
+    {
+     "cat_id": 35651,
+     "name": "Publish & Share Your Research",
+     "color": "#F0FA37"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045528,
+   "title": "Copyright and Scholarly Publications",
+   "startdt": "2027-03-11 12:00:00",
+   "enddt": "2027-03-11 13:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045528",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 30,
+   "seatsleft": 30,
+   "shortdesc": "This workshop will deal with copyright issues that are commonly encountered when publishing your work in scholarly formats such as journals, conferences, posters etc. It will also cover some aspects...",
+   "presenter": "",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35647,
+     "name": "Create New Knowledge",
+     "color": "#0AF5D2"
+    },
+    {
+     "cat_id": 35650,
+     "name": "Plan & Design Your Research",
+     "color": "#F50C1C"
+    },
+    {
+     "cat_id": 35651,
+     "name": "Publish & Share Your Research",
+     "color": "#F0FA37"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 560,
+     "name": "Law",
+     "color": "#DBED17"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4076995,
+   "title": "Get to know the Census of Canada",
+   "startdt": "2027-03-15 11:00:00",
+   "enddt": "2027-03-15 12:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4076995",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 49,
+   "shortdesc": "With the initial release of 2026 Census of Canada data in early 2027, researchers may be interested in getting to know more about the Census. Join Kevin Manuel, Data Librarian at TMU, who is an expert...",
+   "presenter": "Kevin Manuel",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    },
+    {
+     "id": 840,
+     "name": "Medicine",
+     "color": "#0ECCF2"
+    }
+   ]
+  },
+  {
+   "id": 4045363,
+   "title": "Open Access Publishing and Transformative Agreements",
+   "startdt": "2027-03-18 10:00:00",
+   "enddt": "2027-03-18 11:00:00",
+   "url": "https://calendar.library.torontomu.ca/event/4045363",
+   "location": "",
+   "campus": "",
+   "online_event": true,
+   "registration_enabled": true,
+   "seats": 50,
+   "seatsleft": 50,
+   "shortdesc": "Discover more about open access publishing options, including a new model that allows you to make your journal articles freely available through existing library-led transformative agreements. These...",
+   "presenter": "Brian Cameron",
+   "calendar_id": 8236,
+   "calendar": "TMU Libraries Workshops",
+   "categories_arr": [
+    {
+     "cat_id": 36365,
+     "name": "Badged Workshop",
+     "color": "#B3C8EF"
+    },
+    {
+     "cat_id": 35637,
+     "name": "Knowledge Mobilization ",
+     "color": "#B3C8EF"
+    }
+   ],
+   "audiences": [
+    {
+     "id": 557,
+     "name": "Undergraduates",
+     "color": "#3943D1"
+    },
+    {
+     "id": 558,
+     "name": "Graduate Students",
+     "color": "#264230"
+    },
+    {
+     "id": 559,
+     "name": "Faculty /Instructors",
+     "color": "#D13943"
+    },
+    {
+     "id": 561,
+     "name": "TMU Community ",
+     "color": "#D16B39"
+    }
+   ]
+  }
+ ]
+}

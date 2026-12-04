@@ -1,0 +1,298 @@
+@import "tailwindcss";
+/* The shared theme: the TMU palette, the role tokens of every theme (bg-surface, text-ink, border-rule and so
+   on), the theme variants (puncher:, library:, editorial:), the motion variants (motion-calm:, motion-off:)
+   and the radius and shadow utilities. Components use role tokens only, never palette or raw colours: see
+   docs/06-coding-standards.md. The theme is chosen on the server (THEME) and set as <html data-theme>. */
+@import "../../packages/prototype-theme/theme.css";
+
+@theme {
+  /* Line heights on the sign, beside Tailwind's own steps: titles that may wrap to two lines, and running text.
+     They are unitless, so they scale with the type. Roomier lines use leading-snug. */
+  --leading-heading: 1.15;
+  --leading-copy: 1.3;
+  /* the join code, spaced out so it is easy to copy letter by letter */
+  --tracking-code: 0.2em;
+
+  /* the featured event arriving, its QR code settling, the countdown to the next one, and the row band landing.
+     Every element that uses one of these also carries a motion-calm: class that turns it off or, for new
+     content, swaps it for the brief fade (MOTION=reduced or the device's reduced-motion setting). With
+     MOTION=off the theme stops every animation and transition. */
+  --animate-fade-in: fade-in 200ms ease-out backwards;
+  --animate-feature-in: feature-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-qr-in: qr-in 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-countdown: countdown 20s linear forwards;
+  --animate-tag-in: tag-in 400ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-sheen: sheen 900ms 200ms ease-out both;
+  /* the loading mark (LoadingMark.tsx): it fades in after 150 ms, then turns, or with less motion pulses slowly */
+  --animate-loading-in: loading-in 200ms 150ms ease-out both;
+  --animate-loading-turn: loading-turn 1.2s linear infinite;
+  --animate-loading-pulse: loading-pulse 2.4s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes feature-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5%);
+    }
+  }
+  @keyframes qr-in {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+  }
+  @keyframes countdown {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes sheen {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes loading-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes loading-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes loading-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes tag-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--u) * -16));
+    }
+  }
+
+  /* acid-rave only. Every one moves by transform or opacity alone; the seizure-safety rules are in
+     docs/03-sign-display.md (Themes). With less motion they stop, apart from the backdrop's very slow drift. */
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-spin-slow: turn 22s linear infinite;
+  --animate-spin-slower: turn 40s linear infinite;
+  --animate-glitch: glitch 5s steps(1) infinite;
+  --animate-pulse-glow: pulse-glow 3s ease-in-out infinite;
+  --animate-bolt-flip: bolt-flip 1.6s ease-in-out infinite;
+  --animate-bolt-flip-calm: bolt-flip 12s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite;
+  --animate-drift-calm: drift-calm 120s ease-in-out infinite;
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* The design's colour split, one burst every five seconds (steps(1), so each frame holds until the next stop):
+     at 4.4 s the pink and cyan copies jump and the title shifts 4 design pixels right, at 4.55 s they jump again
+     and it shifts left, and at 5 s all is back. Three small changes in 600 ms, then still for 4.4 s. */
+  @keyframes glitch {
+    0%,
+    86%,
+    100% {
+      text-shadow:
+        calc(var(--u) * 6) calc(var(--u) * 6) 0 var(--color-tone-1),
+        calc(var(--u) * -6) calc(var(--u) * -4) 0 var(--color-tone-2);
+      transform: translate(0, 0);
+    }
+    88% {
+      text-shadow:
+        calc(var(--u) * -10) calc(var(--u) * 4) 0 var(--color-tone-1),
+        calc(var(--u) * 10) calc(var(--u) * -6) 0 var(--color-tone-2);
+      transform: translate(calc(var(--u) * 4), 0);
+    }
+    91% {
+      text-shadow:
+        calc(var(--u) * 12) calc(var(--u) * -2) 0 var(--color-tone-1),
+        calc(var(--u) * -8) calc(var(--u) * 6) 0 var(--color-tone-2);
+      transform: translate(calc(var(--u) * -4), 0);
+    }
+  }
+  /* the connector's zigzag flicking over to its mirror image and back, resting between (both paths are set on the
+     element): each flick is 5% of the cycle, each rest 45% */
+  @keyframes bolt-flip {
+    0%,
+    45% {
+      d: var(--bolt-a);
+    }
+    50%,
+    95% {
+      d: var(--bolt-b);
+    }
+    100% {
+      d: var(--bolt-a);
+    }
+  }
+  @keyframes pulse-glow {
+    50% {
+      opacity: 0.7;
+    }
+  }
+  @keyframes drift-calm {
+    50% {
+      transform: translate(calc(var(--u) * -24), calc(var(--u) * 18));
+    }
+  }
+}
+
+/* outside @theme so it is always emitted: the acid backdrop names it in arbitrary animate-[...] classes */
+@keyframes drift {
+  50% {
+    transform: translate(calc(var(--u) * -80), calc(var(--u) * 60)) scale(1.15);
+  }
+}
+
+/*
+ * Aspect bands. The sign has two arrangements, stacked (the featured event above the list) and side by side, and
+ * two in-between bands that adjust them for screens near square. portrait: and landscape: are redefined here by
+ * the screen's aspect ratio (width / height) rather than its orientation. portrait: is the tall poster layout;
+ * landscape: covers everything from 3:4 up, with its compact header, headline and footer, and square: turns the
+ * middle of it back into the stacked arrangement for screens near square:
+ *   portrait   stacked        below 0.75 (acid-rave: below 0.9, since its poster-like featured area needs height)
+ *   square:    stacked, wide  0.75 to 1.15, every theme but acid-rave: the compact header and footer, and a
+ *                             featured card across the full width (facts and description side by side)
+ *   landscape  side by side   1.15 and over (acid-rave: 0.9 and over)
+ *   squat:     side by side   1.15 to 1.4 (acid-rave 0.9 to 1.4): a narrower list column and larger type
+ * Standard portrait (9:16) and landscape (16:9, 16:10) screens are exactly as before.
+ */
+@custom-variant portrait {
+  &:where(:root:not([data-theme="acid-rave"]) *) {
+    @media (max-aspect-ratio: 749/1000) {
+      @slot;
+    }
+  }
+  &:where([data-theme="acid-rave"] *) {
+    @media (max-aspect-ratio: 899/1000) {
+      @slot;
+    }
+  }
+}
+@custom-variant landscape {
+  &:where(:root:not([data-theme="acid-rave"]) *) {
+    @media (min-aspect-ratio: 3/4) {
+      @slot;
+    }
+  }
+  &:where([data-theme="acid-rave"] *) {
+    @media (min-aspect-ratio: 9/10) {
+      @slot;
+    }
+  }
+}
+@custom-variant square {
+  &:where(:root:not([data-theme="acid-rave"]) *) {
+    @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 1149/1000) {
+      @slot;
+    }
+  }
+}
+@custom-variant squat {
+  &:where(:root:not([data-theme="acid-rave"]) *) {
+    @media (min-aspect-ratio: 23/20) and (max-aspect-ratio: 1399/1000) {
+      @slot;
+    }
+  }
+}
+/* acid-rave's own squat band, 0.9 to 1.4, kept apart so that squat: classes never reach it */
+@custom-variant acid-squat {
+  &:where([data-theme="acid-rave"] *) {
+    @media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 1399/1000) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * The sign is liquid. One unit, --u, is a design pixel, sized from a design canvas per aspect band, whichever of
+ * its width or height is the tighter fit, so everything scales with the screen and fills it:
+ *   stacked 1080 x 1920; square 1440 x 1720; squat 1600 x 1080; side by side 1920 x 1080.
+ * Inside .screen, Tailwind's spacing scale is that unit: h-190 is 190 design pixels. The same canvases are in
+ * Screen.tsx (designUnit), which measures the connector.
+ *
+ * The height is measured in vh, and in dvh where the browser knows that unit. A custom property cannot fall
+ * back by itself (an unknown unit only fails where the value is used), so the dvh version sits behind @supports.
+ */
+.screen {
+  --vh: 100vh;
+  --u: min(calc(100vw / 1080), calc(var(--vh) / 1920));
+  --spacing: var(--u);
+  /* the theme's radii and shadows are in design pixels too (see packages/prototype-theme/theme.css) */
+  --dp: var(--u);
+}
+@supports (height: 100dvh) {
+  .screen {
+    --vh: 100dvh;
+  }
+}
+@media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 1149/1000) {
+  :root:not([data-theme="acid-rave"]) .screen {
+    --u: min(calc(100vw / 1440), calc(var(--vh) / 1720));
+  }
+}
+@media (min-aspect-ratio: 23/20) {
+  .screen {
+    --u: min(calc(100vw / 1920), calc(var(--vh) / 1080));
+  }
+}
+@media (min-aspect-ratio: 23/20) and (max-aspect-ratio: 1399/1000) {
+  .screen {
+    --u: min(calc(100vw / 1600), calc(var(--vh) / 1080));
+  }
+}
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 1399/1000) {
+  [data-theme="acid-rave"] .screen {
+    --u: min(calc(100vw / 1600), calc(var(--vh) / 1080));
+  }
+}
+@media (min-aspect-ratio: 7/5) {
+  [data-theme="acid-rave"] .screen {
+    --u: min(calc(100vw / 1920), calc(var(--vh) / 1080));
+  }
+}
+
+/* type and rules in design pixels: bd-4 is a solid border on all four sides, bd-t-4 on one */
+@utility fs-* {
+  font-size: calc(var(--u) * --value(integer));
+}
+@utility bd-* {
+  border-style: solid;
+  border-width: calc(var(--u) * --value(integer));
+}
+@utility bd-t-* {
+  border-top-style: solid;
+  border-top-width: calc(var(--u) * --value(integer));
+}
+@utility bd-r-* {
+  border-right-style: solid;
+  border-right-width: calc(var(--u) * --value(integer));
+}
+@utility bd-b-* {
+  border-bottom-style: solid;
+  border-bottom-width: calc(var(--u) * --value(integer));
+}
+@utility bd-l-* {
+  border-left-style: solid;
+  border-left-width: calc(var(--u) * --value(integer));
+}
